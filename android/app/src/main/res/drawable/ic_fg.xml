@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pfandflasche mit Krone, Symbol fürs Handy -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Krone -->
+    <path android:fillColor="#F2C230"
+        android:pathData="M38,30 L42,20 L48,27 L54,17 L60,27 L66,20 L70,30 Z" />
+    <!-- Flaschenhals -->
+    <path android:fillColor="#E8F4EC"
+        android:pathData="M49,32 L59,32 L59,44 C59,47 67,50 67,58 L67,86 C67,89 65,91 62,91 L46,91 C43,91 41,89 41,86 L41,58 C41,50 49,47 49,44 Z" />
+    <!-- Etikett -->
+    <path android:fillColor="#2A1D14"
+        android:pathData="M41,62 L67,62 L67,76 L41,76 Z" />
+    <path android:fillColor="#F2C230"
+        android:pathData="M51,66 L57,66 L57,72 L51,72 Z" />
+</vector>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pfandkönig aufs Handy holen</title>
+<style>
+body{margin:0;background:#ecdcbc;color:#2a1d14;font-family:system-ui,sans-serif;line-height:1.45}
+main{max-width:520px;margin:0 auto;padding:24px 18px 40px}
+h1{font-size:28px;margin:0 0 6px}
+.btn{display:block;text-align:center;background:#2f9a5c;color:#fff;font-weight:700;font-size:18px;padding:16px;border-radius:12px;text-decoration:none;margin:18px 0}
+.card{background:#fff8e8;border-radius:12px;padding:14px 16px;margin:14px 0}
+ol{padding-left:20px;margin:6px 0}li{margin:6px 0}
+.note{font-size:14px;opacity:.75}
+</style>
+</head>
+<body>
+<main>
+<h1>Pfandkönig 👑</h1>
+<p>Sammle Pfandflaschen mit deinen echten Schritten. Je mehr du läufst, desto mehr findet dein Penner.</p>
+
+<a class="btn" id="dl" href="#">App herunterladen (Android)</a>
+
+<div class="card">
+<b>So installierst du sie</b>
+<ol>
+<li>Oben auf „App herunterladen“ tippen.</li>
+<li>Wenn das Handy warnt („Datei könnte schädlich sein“): <b>Trotzdem herunterladen</b>.</li>
+<li>Die Datei <b>Pfandkoenig.apk</b> öffnen.</li>
+<li>Beim ersten Mal fragt das Handy, ob der Browser Apps installieren darf: <b>Zulassen</b> antippen, zurück, dann <b>Installieren</b>.</li>
+<li>App öffnen und die Fragen nach <b>Körperliche Aktivität</b> und <b>Benachrichtigungen</b> mit <b>Zulassen</b> beantworten.</li>
+</ol>
+</div>
+
+<div class="card">
+<b>Gut zu wissen</b>
+<ul>
+<li>Das Spiel aktualisiert sich von allein. Dein Spielstand bleibt dabei erhalten.</li>
+<li>Kommt mal eine neue App-Version, sagt dir die App Bescheid.</li>
+<li>Nur für Android. Auf dem iPhone geht es leider nicht.</li>
+</ul>
+<p class="note">Die App ist nicht aus dem Play Store, deshalb die Warnungen beim Installieren.</p>
+</div>
+</main>
+<script>
+// Link passt sich automatisch an, egal unter welchem GitHub-Namen das Spiel liegt
+const owner=location.hostname.split('.')[0],repo=location.pathname.split('/')[1]||'pfandkoenig';
+document.getElementById('dl').href=`https://github.com/${owner}/${repo}/releases/latest/download/Pfandkoenig.apk`;
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# Der Signier-Schlüssel gehört NIE ins Internet
+SCHLUESSEL/
+*.jks
+*.keystore
+
+# Bau-Reste
+.gradle/
+build/
+android/.gradle/
+android/app/build/
+local.properties

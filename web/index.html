@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pfandkönig</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: frech, gemütlich, Straßenhumor wie früher im Browsergame
+   IDEA: alles wirkt wie mit Edding auf Pappe geschrieben – das Pappschild des Penners
+   PICTURE: Straßenszene mit Bank, Mülleimer, Pfandautomat; der Penner läuft je nach Auftrag dorthin, Tag/Nacht nach Uhrzeit
+   COLOUR and TYPE: Karton-Beige, Tinte Dunkelbraun, Flaschengrün als Akzent, Mützenrot; Permanent Marker + Nunito
+   LAYOUT: Handy zuerst – Szene oben, Auftrag + Aktionen darunter, feste Tab-Leiste unten */
+:root{color-scheme:light dark;--bg:light-dark(#ecdcbc,#1b1511);--card:light-dark(#fff8e8,#2a2119);--ink:light-dark(#2a1d14,#f3e6cf);--mute:light-dark(#76604b,#b8a385);--line:light-dark(#d6bd94,#46382b);--acc:light-dark(#1d7346,#3fae73);--red:#c8402e;--box:light-dark(#c99a5b,#7d5f39)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,.mk{font-family:"Permanent Marker",cursive;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:34px}h2{font-size:24px;margin:22px 0 10px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px max(4vw,14px) 10px;flex-wrap:wrap}
+.rank{font-size:14px;color:var(--mute)}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:4px 10px;font-weight:800;white-space:nowrap}
+.pill small{font-weight:400;color:var(--mute)}
+main{max-width:720px;margin:0 auto;padding:0 max(4vw,14px)}
+.scene{border-radius:18px;overflow:hidden;border:3px solid var(--box);aspect-ratio:9/5;background:#9cc9e6}
+.scene svg{display:block;width:100%;height:100%}
+.bob{animation:bob .7s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-3px)}}
+.zz{animation:zz 2.4s ease-in-out infinite}
+@keyframes zz{0%{opacity:0;transform:translate(0,0)}50%{opacity:1}100%{opacity:0;transform:translate(8px,-14px)}}
+@media(prefers-reduced-motion:reduce){.bob,.zz{animation:none}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.job h3{margin:0 0 4px;font-size:18px}
+.bar{height:14px;border-radius:8px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:8px;transition:width .9s linear}
+.left{font-size:14px;color:var(--mute);white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
+button{font:inherit;color:inherit;cursor:pointer}
+.act{min-height:56px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;justify-content:center}
+.act b{font-size:16px}.act span{font-size:13px;color:var(--mute)}
+.act:hover:not(:disabled){border-color:var(--acc)}
+.act:disabled{opacity:.45;cursor:default}
+.act.own{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bag{display:flex;align-items:center;gap:10px;font-weight:700}
+.bag .bar{flex:1;margin:0}
+.row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .t{flex:1}.row .t p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.lvl{font-family:"Permanent Marker";font-size:20px;color:var(--acc);white-space:nowrap}
+.btn{min-height:44px;padding:8px 14px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:800;white-space:nowrap}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.warn{background:var(--red)}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--card);border-top:3px solid var(--box);padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;background:none;min-height:60px;padding:0 2px;font-family:"Permanent Marker";font-size:clamp(12px,3.3vw,15px);color:var(--mute)}
+nav button.on{color:var(--ink);background:var(--bg)}
+.tab{display:none}.tab.on{display:block}
+.log p{margin:0;padding:9px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.log time{color:var(--mute);font-size:13px;margin-right:6px}
+.dice{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.dice div{text-align:center}
+.die{display:inline-grid;place-items:center;width:52px;height:52px;margin:3px;border-radius:10px;background:#fff;color:#222;border:2px solid #333;font:800 26px Nunito}
+.res{text-align:center;font-weight:800;min-height:24px}
+input,textarea{font:16px Nunito;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px;width:100%}
+textarea{min-height:90px;font-size:13px}
+.flex{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:80px;transform:translate(-50%,20px);opacity:0;width:min(92vw,520px);background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:14px;font-weight:700;transition:.3s;pointer-events:none;z-index:9}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto;cursor:pointer}
+#pop .card{max-width:420px;margin:12vh auto 0;text-align:center}#pop p{font-size:17px;margin:10px 0 16px}
+.note{font-size:13px;color:var(--mute)}
+.hl{display:flex;align-items:center;gap:12px}
+.av{width:48px;height:48px;border-radius:50%;border:3px solid var(--box);background:var(--card) center/cover no-repeat;display:grid;place-items:center;font:24px "Permanent Marker";color:var(--ink);padding:0;flex:none}
+.av.big{width:132px;height:132px;font-size:60px;margin:0 auto}
+#setup{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:28px max(5vw,16px);display:none}
+#setup.on{display:block}
+#setup .card{max-width:440px;margin:0 auto;text-align:center;padding:22px}
+#setup h1{margin-bottom:6px}
+.file{background:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);font-weight:800;cursor:pointer;margin:14px 0}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.file:focus-within{outline:3px solid var(--acc)}
+.big-btn{width:100%;min-height:56px;font-size:20px;font-family:"Permanent Marker";font-weight:400;margin-top:14px}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;margin:0}
+.row.ir{flex-direction:column;align-items:stretch;gap:8px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:800;text-align:right}
+.tgl{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;margin-top:10px;cursor:pointer}
+.tgl{text-align:left}.tgl input{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+.ver{font:800 13px Nunito,sans-serif;vertical-align:middle;background:var(--acc);color:#fff;border-radius:8px;padding:2px 7px;margin-left:4px}
+.pc{text-align:center}.pc h2{margin-top:10px}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(20,14,10,.6);overflow:auto;padding:24px max(5vw,16px);display:none}
+.modal.on{display:block}.modal .card{max-width:420px;margin:0 auto;text-align:center}
+.fitr{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:8px;text-align:left;min-height:40px}.fitr input{padding:0;border:0;background:none;accent-color:var(--acc)}
+#cc{width:min(72vw,260px);height:auto;aspect-ratio:1;border-radius:16px;border:3px solid var(--box);touch-action:none;display:block;margin:12px auto;cursor:grab;background:#e9dcc4}
+#cz{padding:0;border:0;background:none;height:44px;accent-color:var(--acc)}
+.modal .flex{justify-content:center}
+.fly{animation:fly .6s ease-in-out infinite alternate}.f2{animation-duration:.45s}
+@keyframes fly{to{transform:translate(3px,-3px)}}
+@media(prefers-reduced-motion:reduce){.fly{animation:none}}
+.uwe{border-color:#2c4fa0}
+.need .bag{margin:6px 0}.need .bag>span:first-child{width:66px;flex:none}.need .bag>span:last-child{width:56px;text-align:right;flex:none}
+#hub{background:#d98a2b}#dub{background:#2f7fc1}#pgb{background:#b0442e}
+.ko{border-color:var(--red)}
+.los{color:#fff;border:0;text-align:left}
+.scratch{position:relative;border-radius:14px;overflow:hidden;margin:12px 0;user-select:none}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px;background:#fff8e0}
+.fld{display:grid;place-items:center;height:64px;border-radius:10px;background:#fff;border:2px dashed #d9c29c;font:800 20px Nunito;color:#2a1d14;white-space:nowrap}
+.fld.win{background:#ffe27a;border-color:#c99a00}
+#sc{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+.lhead{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.rain{animation:rain .8s linear infinite}@keyframes rain{from{transform:translateY(0);opacity:1}to{transform:translateY(7px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.rain{animation:none}}
+#ppet svg{display:block;margin:8px auto 0}
+.gain{animation:gain .5s ease-out}@keyframes gain{30%{transform:scale(1.18);border-color:var(--acc)}}
+.alb{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:8px}.alb div{border:2px dashed var(--line);border-radius:10px;padding:8px;font-size:14px;font-weight:700}.alb div.got{border-style:solid;border-color:var(--acc)}.alb small{display:block;font-weight:400;color:var(--mute)}
+.ach{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.ach:last-child{border:0}.ach i{font-style:normal;font:20px "Permanent Marker";width:28px;text-align:center;color:var(--acc)}.ach.no{opacity:.45}.ach.no i{color:var(--mute)}.ach p{margin:0;font-size:13px;color:var(--mute)}
+.sniff{font-style:italic;color:var(--acc);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div class="hl"><button class="av" id="hav" data-tab="profile" aria-label="Profil öffnen"></button><div><h1>Pfandkönig <button class="ver" id="ver" style="border:0;cursor:pointer" aria-label="Version"></button></h1><div class="rank" id="rank"></div></div></div>
+  <div class="stats"><div class="pill" id="money"></div><div class="pill" id="bagp"></div><button class="pill" id="invp" data-tab="inv" style="cursor:pointer;color:inherit;font:inherit;font-weight:800"></button></div>
+</header>
+<main>
+  <section class="tab on" id="t-street">
+    <div class="scene" id="scene"></div>
+    <div class="card job" id="job"></div>
+    <div class="card job uwe" id="uwe" hidden></div>
+    <div class="card need">
+      <div class="bag"><span>Tüte</span><div class="bar"><i id="bagbar"></i></div><span id="bagtxt"></span></div>
+      <div class="bag"><span>Essen</span><div class="bar"><i id="hub"></i></div><span id="hut"></span></div>
+      <div class="bag"><span>Trinken</span><div class="bar"><i id="dub"></i></div><span id="dut"></span></div>
+      <div class="bag"><span>Pegel</span><div class="bar"><i id="pgb"></i></div><span id="pgt"></span></div>
+      <div class="note" id="buff"></div>
+    </div>
+    <div class="card job" id="quest"></div>
+    <div class="card" id="test" hidden></div>
+    <h2>Pfand wegbringen</h2><div class="grid" id="deposit"></div>
+    <h2>Essen &amp; Trinken</h2><p class="note">Satt und nicht durstig findet dein Penner beim Laufen mehr Flaschen. Gekauftes landet in deinen Taschen (oben), dort isst und trinkst du es. Wer zu voll ist, dem wird schlecht. Cola, Bier und Korn gibt's am Kiosk.</p><div class="grid" id="food"></div>
+    <h2>Ärger suchen</h2><div class="grid" id="gabi"></div>
+  </section>
+  <section class="tab" id="t-learn">
+    <h2>Weiterbildung</h2>
+    <p class="note">Die Kollegen von der Straße bringen deinem Penner was bei. Läuft nebenbei, auch wenn er gerade unterwegs ist.</p>
+    <div class="card job" id="trainjob"></div>
+    <div class="card" id="skills"></div>
+  </section>
+  <section class="tab" id="t-shop">
+    <h2>Haustier</h2><p class="note">Nur eins gleichzeitig. Ein Hund passt auch auf die Tüte auf.</p><div class="grid" id="pets"></div>
+    <h2>Flohmarkt</h2><div class="grid" id="items"></div>
+    <h2>Klamotten</h2><p class="note">Bringt keinen Bonus. Sieht aber gut aus.</p><div class="grid" id="wear"></div>
+  </section>
+  <section class="tab" id="t-pub">
+    <h2>Kneipe „Zum leeren Glas“</h2>
+    <div class="card">
+      <p style="margin:0">Würfelbecher-Kalle spielt um Kleingeld: Zwei Würfel, höhere Summe gewinnt. Mit „Geschicklichkeit mit Würfeln“ darfst du manchmal heimlich nachwürfeln.</p>
+      <div class="dice"><div><b id="pn">Du</b><br><span id="pd"><span class="die">?</span><span class="die">?</span></span></div><div><b>Kalle</b><br><span id="kd"><span class="die">?</span><span class="die">?</span></span></div></div>
+      <div class="res" id="dres"></div>
+      <div class="flex" id="bets" style="justify-content:center"></div>
+    </div>
+  </section>
+  <section class="tab" id="t-kiosk">
+    <h2>Kiosk „Bei Achim“</h2>
+    <h2 style="font-size:20px;margin-top:6px">Rubbellose</h2>
+    <p class="note">Drei gleiche Beträge gewinnen. Wie im echten Leben gewinnt meistens der Kiosk.</p>
+    <div class="grid" id="lose"></div>
+    <div class="card" id="loscard" hidden></div>
+    <h2 style="font-size:20px">Getränke</h2>
+    <div class="grid" id="kfood"></div>
+    <h2 style="font-size:20px">Tageszeitung</h2>
+    <div class="card" id="paper"></div>
+    <h2 style="font-size:20px">Deckel bei Achim</h2>
+    <div class="card" id="debt"></div>
+  </section>
+  <section class="tab" id="t-log">
+    <h2>Tagebuch</h2>
+    <div class="card log" id="log"></div>
+  </section>
+  <section class="tab" id="t-inv">
+    <h2>Deine Taschen</h2>
+    <p class="note">Gekauftes Essen und alles, was dein Penner unterwegs findet. Mehr Platz gibt's mit Rucksack, Einkaufswagen und Bollerwagen.</p>
+    <div class="card" id="inv"></div>
+  </section>
+  <section class="tab" id="t-profile">
+    <div class="card pc">
+      <div class="av big" id="pav"></div>
+      <input type="file" accept="image/*" id="f2" hidden><input type="file" accept="image/*" capture="user" id="f2c" hidden>
+      <div class="flex" style="justify-content:center;margin:14px 0"><button type="button" class="file" style="margin:0" data-pick="f2c">Selfie machen</button><button type="button" class="file" style="margin:0" data-pick="f2">Foto aussuchen</button><button type="button" class="file" style="margin:0" data-a="fit" id="fitb">Gesicht anpassen</button></div>
+      <h2 id="pname" style="margin-top:0"></h2>
+      <div class="rank" id="prank"></div>
+      <div id="ppet"></div>
+    </div>
+    <div class="card"><dl class="kv" id="pstats"></dl></div>
+    <h2>Profil bearbeiten</h2>
+    <div class="card">
+      <label for="nm"><b>Name deines Penners</b></label>
+      <div class="flex"><input id="nm" maxlength="20" style="flex:1;width:auto"><button class="btn" data-a="rename">Speichern</button></div>
+      <label class="tgl"><input type="checkbox" id="face"> Mein Bild als Gesicht in der Straßenszene</label>
+      <button class="btn ghost" data-a="noimg" id="noimg">Bild entfernen</button>
+    </div>
+    <h2>Benachrichtigungen</h2>
+    <div class="card"><p class="note" style="margin-top:0">Wobei soll dich die App aufs Handy anstupsen, wenn sie zu ist? Kommt höchstens etwa 15 Minuten verspätet.</p><div id="notif"></div></div>
+    <h2>Erfolge</h2><div class="card" id="achs"></div>
+    <h2>Sammelalbum</h2><div class="card"><p class="note" style="margin-top:0">Alles, was dein Penner je unterwegs gefunden hat.</p><div class="alb" id="album"></div></div>
+    <h2>Sicherungen</h2>
+    <div class="card"><p class="note" style="margin-top:0">Das Spiel sichert sich automatisch alle 10 Minuten (die letzten 5 Stände). Falls mal was schiefgeht, kannst du hier zurück.</p><div id="baks"></div></div>
+    <p class="note" id="pver" style="text-align:center"></p>
+    <h2>Spielstand</h2>
+    <div class="card">
+      <p class="note" style="margin-top:0">Spielstand sichern: Code kopieren und irgendwo ablegen. Zum Laden Code einfügen.</p>
+      <textarea id="code" aria-label="Spielstand-Code"></textarea>
+      <div class="flex"><button class="btn ghost" data-a="export">Code erzeugen &amp; kopieren</button><button class="btn ghost" data-a="import">Code laden</button><button class="btn warn" data-a="reset" id="resetb">Neu anfangen</button></div>
+    </div>
+  </section>
+</main>
+<nav>
+  <button class="on" data-tab="street">Straße</button><button data-tab="learn">Lernen</button><button data-tab="shop">Flohmarkt</button><button data-tab="kiosk">Kiosk</button><button data-tab="pub">Kneipe</button><button data-tab="log">Tagebuch</button>
+</nav>
+<div id="setup">
+  <div class="card">
+    <h1>Pfandkönig</h1>
+    <p style="margin:0 0 16px">Wer bist du auf der Straße? Leg dein Profil an.</p>
+    <div class="av big" id="sav"></div>
+    <input type="file" accept="image/*" id="f1" hidden><input type="file" accept="image/*" capture="user" id="f1c" hidden>
+    <div class="flex" style="justify-content:center;margin:14px 0"><button type="button" class="file" style="margin:0" data-pick="f1c">Selfie machen</button><button type="button" class="file" style="margin:0" data-pick="f1">Foto aussuchen</button></div>
+    <label for="snm" style="display:block;text-align:left"><b>Name deines Penners</b></label>
+    <input id="snm" maxlength="20" placeholder="z. B. Günther" style="margin-top:6px">
+    <label class="tgl"><input type="checkbox" id="sface" checked> Bild als Gesicht in der Straßenszene</label>
+    <button class="btn big-btn" data-a="setupdone">Auf die Straße!</button>
+    <details style="margin-top:18px;text-align:left"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Ich habe schon einen Spielstand-Code</summary>
+      <textarea id="scode" aria-label="Spielstand-Code einfügen" placeholder="Code hier einfügen"></textarea>
+      <div class="flex"><button class="btn" data-a="simport">Spielstand laden</button></div>
+    </details>
+  </div>
+</div>
+<div class="modal" id="crop">
+  <div class="card">
+    <h2 style="margin-top:0">Gesicht ausschneiden</h2>
+    <p class="note" style="margin:0">Schieb dein Gesicht ins Oval: Kinn unten an den Rand, Stirn oben. Mit dem Finger verschieben, mit zwei Fingern oder dem Regler zoomen.</p>
+    <canvas id="cc" width="400" height="400"></canvas>
+    <label for="cz"><b>Zoom</b></label>
+    <input type="range" id="cz" min="30" max="400" value="100">
+    <div class="flex"><button class="btn ghost" data-a="cropno">Abbrechen</button><button class="btn" data-a="cropok">Weiter</button></div>
+  </div>
+</div>
+<div class="modal" id="fit">
+  <div class="card">
+    <h2 style="margin-top:0">Gesicht anpassen</h2>
+    <p class="note" style="margin:0">So sieht dein Penner aus. Stell Größe und Lage ein, bis es passt.</p>
+    <div id="fitsvg" style="margin:10px auto;max-width:220px;border-radius:14px;background:#cfe6f2"></div>
+    <label class="fitr"><b>Größe</b><input type="range" id="fs" min="60" max="170" value="100"></label>
+    <label class="fitr"><b>Höhe</b><input type="range" id="fy" min="-14" max="14" step=".5" value="0"></label>
+    <label class="fitr"><b>Seite</b><input type="range" id="fx" min="-8" max="8" step=".5" value="0"></label>
+    <label class="tgl" style="justify-content:center"><input type="checkbox" id="fh" checked> Mütze auf</label>
+    <div class="flex"><button class="btn ghost" data-a="fitreset">Zurücksetzen</button><button class="btn" data-a="fitok">Fertig</button></div>
+  </div>
+</div>
+<div class="modal" id="pop" role="dialog" aria-modal="true" aria-labelledby="poph"><div class="card"><h2 id="poph" style="margin-top:0"></h2><p id="popt"></p><button class="btn big-btn" data-a="popok" style="margin-top:0">Weiter</button></div></div>
+<div class="modal" id="cheat"><div class="card"><h2 style="margin-top:0">Geheimer Code</h2><input id="cin" autocomplete="off" autocapitalize="characters" placeholder="Code eingeben"><div class="flex" style="margin-top:12px"><button class="btn ghost" data-a="cclose">Schließen</button><button class="btn" data-a="cgo">Einlösen</button></div></div></div>
+<div id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const KEY='pfandkoenig-v1',VERSION='V2.0',BUILD='11.12.2026';
+const SK=[
+ {id:'prof',who:'Professor Promille',name:'Flaschen-Erkennung im Dunkeln',cost:1,time:120,d:'+10 % mehr Flaschen pro Stufe'},
+ {id:'rudi',who:'Rolli-Rudi',name:'Einkaufswagen-Fahrkunde',cost:1.5,time:180,d:'+10 Platz in der Tüte pro Stufe'},
+ {id:'uschi',who:'Automaten-Uschi',name:'Pfandautomaten-Flüstern',cost:2,time:180,d:'+5 % Pfand pro Stufe'},
+ {id:'heinz',who:'Opa Heinz',name:'Latschen wie ein Weltmeister',cost:2,time:240,d:'+8 % Fundstücke und Essensgeschenke pro Stufe'},
+ {id:'dieter',who:'Zigaretten-Dieter',name:'Kippen-Recycling für Fortgeschrittene',cost:3,time:300,d:'Findet beim Laufen öfter Kleingeld'},
+ {id:'kalle',who:'Würfelbecher-Kalle',name:'Geschicklichkeit mit Würfeln',cost:3,time:300,d:'Öfter heimlich nachwürfeln in der Kneipe'}];
+const PETS=[
+ {id:'ratte',name:'Ratte Rüdiger',price:4,find:.05,d:'+5 % Flaschen. Riecht Flaschen, riecht auch selbst.'},
+ {id:'taube',name:'Taube Torsten',price:15,find:.1,loot:.1,d:'+10 % Flaschen, +10 % Fundstücke'},
+ {id:'dackel',name:'Dackel Waldi',price:60,find:.15,loot:.2,guard:.5,d:'+15 % Flaschen, +20 % Fundstücke, passt manchmal auf'},
+ {id:'rex',name:'Schäferhund Rex',price:250,find:.25,loot:.1,guard:.85,d:'+25 % Flaschen, +10 % Fundstücke, passt fast immer auf'},
+ {id:'bruno',name:'Kampfhamster Bruno',price:900,find:.4,loot:.35,guard:1,d:'+40 % Flaschen, +35 % Fundstücke, niemand traut sich'},
+ {id:'leo',name:'Leo',price:0,secret:1,find:.2,loot:.15,guard:.7,d:'+20 % Flaschen, +15 % Fundstücke, passt meistens auf. Apportiert ab und zu Flaschen.'}];
+const ITEMS=[
+ {id:'jute',name:'Jutebeutel',price:3,cap:15,d:'+15 Platz in der Tüte'},
+ {id:'lampe',name:'Taschenlampe ohne Batterie',price:5,find:.05,d:'+5 % Flaschen. Leuchtet nicht, macht aber Mut.'},
+ {id:'schild',name:'Pappschild „Pfand? Hier rein!“',price:8,find:.1,d:'+10 % Flaschen. Leute drücken dir ihr Leergut in die Hand.'},
+ {id:'rucksack',name:'Bundeswehr-Rucksack',price:15,cap:30,d:'+30 Platz in der Tüte'},
+ {id:'handschuh',name:'Fingerlose Handschuhe',price:25,find:.1,d:'+10 % Flaschen'},
+ {id:'harmonika',name:'Mundharmonika (verstimmt)',price:35,d:'Spielt beim Laufen. Ab und zu zahlen Leute, damit er aufhört.'},
+ {id:'brille',name:'Sonnenbrille vom Fundbüro',price:90,find:.1,loot:.15,d:'+10 % Flaschen, +15 % Fundstücke'},
+ {id:'wagen',name:'Einkaufswagen (geliehen)',price:150,cap:80,d:'+80 Platz in der Tüte'},
+ {id:'boller',name:'Bollerwagen',price:500,cap:150,d:'+150 Platz in der Tüte'}];
+const RANKS=[[0,'Frischling'],[50,'Tonnentaucher'],[250,'Pfandpraktikant'],[1000,'Flaschenflüsterer'],[5000,'Pfandbaron'],[20000,'Pfandkönig']];
+const BETS=[.5,1,2,5,10];
+const PACK=100,DAYMAX=40000,WATERCD=3600e3,GABICD=2*3600e3;
+let S,tab='street',anim={k:null,until:0};
+const fresh=()=>({v:2,seed:Math.floor(Math.random()*4294967296),st:{total:0,day:'',today:0,pend:0,walk:0,half:0},waterAt:0,gabiCd:0,hu:60,du:60,pg:0,nt:Date.now(),sick:0,ko:null,gabiBan:0,img:null,fc:{s:1,x:0,y:0,hat:true},face:true,setup:false,born:Date.now(),name:'Günther',money:0,bottles:0,total:0,earned:0,skills:{},items:{},pet:null,train:null,log:[],streak:{n:0,last:''},kmDone:0,cnt:{},found:{},ach:{},quest:null,sess:null,fullWarn:0,wear:{hat:'rot',jacket:'braun',scarf:'none'},owned:{rot:1,braun:1,none:1},notif:{full:true,uwe:true,train:true,ko:true,gabi:true,streak:true,quest:true,bg:true}});
+const lv=id=>S.skills[id]||0;
+const pet=()=>PETS.find(p=>p.id===S.pet);
+const sum=k=>ITEMS.filter(i=>S.items[i.id]).reduce((a,i)=>a+(i[k]||0),0)+((pet()&&pet()[k])||0);
+const cap=()=>30+sum('cap')+lv('rudi')*10;
+const uweAt=t=>!!(S.uwe&&t>=S.uwe.start&&t<S.uwe.until);
+const uweReal=()=>uweAt(Date.now());
+const uweOn=uweReal;
+const HU=3*3600e3,DU=2*3600e3;
+function needs(t=Date.now()){const dt=t-S.nt;return{h:Math.min(100,Math.max(0,S.hu-dt/HU*100)),d:Math.min(100,Math.max(0,S.du-dt/DU*100)),p:Math.max(0,S.pg-dt/3600e3*.3)}}
+function setNeeds(n){S.hu=n.h;S.du=n.d;S.pg=n.p;S.nt=Date.now()}
+const buff=t=>{const n=needs(t);return .125*n.h/100+.125*n.d/100};
+const dumb=t=>{const q=needs(t).p;return q>.8?Math.min(.6,(q-.8)*.4):0};
+const tipsy=()=>{const q=needs().p;return q>=.2&&q<=1.2};
+const sick=(t=Date.now())=>t<(S.sick||0);
+const koOn=()=>!!(S.ko&&Date.now()<S.ko.until);
+const koAt=t=>S.ko&&t>=S.ko.start&&t<S.ko.until?S.ko.kind:null;
+const work=t=>(1+buff(t))*(1-dumb(t))*(sick(t)?.7:1);
+// Zufall für Uwe: fest aus Spielstand-Zahl und Kilometer-Nummer, damit die App ihn später auch im Hintergrund vorhersagen kann
+const hrand=(seed,i)=>{let h=(seed^Math.imul(i+1,0x9E3779B1))>>>0;h=Math.imul(h^(h>>>16),0x85EBCA6B)>>>0;h=Math.imul(h^(h>>>13),0xC2B2AE35)>>>0;return((h^(h>>>16))>>>0)/4294967296};
+const FOOD=[
+ {id:'broetchen',name:'Brötchen vom Vortag',price:.3,h:30,d:'+30 Essen'},
+ {id:'ravioli',name:'Dosenravioli, kalt',price:.9,h:55,d:'+55 Essen. Gabel optional.'},
+ {id:'doener',name:'Döner mit alles',price:4,h:100,dd:10,d:'Pappsatt, +10 Trinken'},
+ {id:'cola',k:1,name:'Cola',price:1.2,dd:45,d:'+45 Trinken'},
+ {id:'kaffee',name:'Kaffee vom Bäcker',price:1.5,dd:35,h:5,d:'+35 Trinken, wärmt die Finger'},
+ {id:'bier',k:1,name:'Dosenbier',price:.6,dd:25,p:.4,d:'+25 Trinken, aber Pegel +0,4 ‰'},
+ {id:'korn',k:1,name:'Flachmann Korn',price:1,p:.9,d:'Pegel +0,9 ‰. Löscht keinen Durst, nur Sorgen.'}];
+const LOSE=[
+ {id:'pfennig',name:'Glückspfennig',price:1,col:'#a8612c',pr:[[1,.15],[2,.08],[5,.02],[50,.001]],d:'Oft kleine Gewinne, selten 50 €'},
+ {id:'pfand',name:'Pfand-Jackpot',price:2,col:'#1d7346',pr:[[2,.16],[4,.07],[10,.02],[20,.006],[200,.0005]],d:'Meist 2 bis 10 €, ganz selten 200 €'},
+ {id:'mio',name:'Penner-Millionär',price:5,col:'#5b3a8c',pr:[[5,.14],[10,.05],[25,.015],[100,.003],[1000,.0003]],d:'Fast immer Niete, winzige Chance auf 1.000 €'}];
+const NIETE=['Leider nein. Aber immerhin hast du jetzt Dreck unter den Fingernägeln.','Niete. Der Kiosk-Mann lächelt zum ersten Mal heute.','Nichts. Das Los riecht aber nach Erfolg. Fremdem Erfolg.','Leider verloren. Nächstes Mal bestimmt. Sagt jeder.','Niete. Uwe hätte es gewusst.'];
+function makeLos(L){
+ let r=Math.random(),prize=0;for(const [v,pp] of L.pr){if(r<pp){prize=v;break}r-=pp}
+ const vals=L.pr.map(x=>x[0]),f=[];
+ if(prize){f.push(prize,prize,prize);const others=vals.filter(v=>v!==prize);while(f.length<6){const v=others[Math.floor(Math.random()*others.length)];if(f.filter(x=>x===v).length<2)f.push(v)}}
+ else{while(f.length<6){const v=vals[Math.floor(Math.random()*vals.length)];if(f.filter(x=>x===v).length<2)f.push(v)}}
+ for(let i=f.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[f[i],f[j]]=[f[j],f[i]]}
+ return{id:L.id,fields:f,prize,done:false};
+}
+function buyLos(id){
+ const L=LOSE.find(x=>x.id===id);if(S.los&&!S.los.done)return toast('Erst das aktuelle Los fertig rubbeln.');
+ if(S.money<L.price)return toast('Zu wenig Geld.');
+ S.money=r2(S.money-L.price);S.los=makeLos(L);questAdd('los',1);save();render();renderLos();
+ const c=$('#loscard');if(c.scrollIntoView)c.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function settleLos(){
+ const o=S.los;if(!o||o.done)return;o.done=true;const L=LOSE.find(x=>x.id===o.id);let t;
+ if(o.prize){if(o.prize>=50)S.cnt.jackpot=(S.cnt.jackpot||0)+1;S.money=r2(S.money+o.prize);S.earned=r2(S.earned+o.prize);t=o.prize>=50?`JACKPOT! ${S.name} hat beim ${L.name} ${eur(o.prize)} gewonnen! Die ganze Straße feiert mit.`:`Gewonnen! ${eur(o.prize)} beim ${L.name}.`;if(o.prize>=L.price*2||o.prize>=50)addLog(t)}
+ else t=NIETE[Math.floor(Math.random()*NIETE.length)];
+ toast(t);$('#lres').textContent=t;
+ document.querySelectorAll('.fld').forEach(el=>{if(o.prize&&+el.dataset.v===o.prize)el.classList.add('win')});
+ const cv=$('#sc');if(cv)cv.remove();$('#losall').hidden=true;save();render();
+}
+function renderLos(){
+ const c=$('#loscard'),o=S.los;if(!o){c.hidden=true;return}
+ const L=LOSE.find(x=>x.id===o.id);c.hidden=false;
+ c.innerHTML=`<div class="lhead"><h3 style="margin:0">${L.name}</h3><span class="note">Einsatz ${eur(L.price)}</span></div>
+ <div class="scratch" style="background:${L.col}"><div class="fields">${o.fields.map(v=>`<div class="fld${o.done&&o.prize===v?' win':''}" data-v="${v}">${v.toLocaleString('de-DE')} €</div>`).join('')}</div>${o.done?'':'<canvas id="sc"></canvas>'}</div>
+ <div class="res" id="lres">${o.done?(o.prize?`Gewonnen: ${eur(o.prize)}`:'Niete'):'Mit dem Finger freirubbeln!'}</div>
+ <div class="flex" style="justify-content:center"><button class="btn ghost" data-a="losall" id="losall"${o.done?' hidden':''}>Alles aufdecken</button></div>`;
+ if(!o.done)initScratch(L);
+}
+function initScratch(L){
+ const cv=$('#sc');if(!cv||!cv.clientWidth)return;
+ const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;
+ const x=cv.getContext('2d');x.scale(dpr,dpr);
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#cfd3d8');g.addColorStop(.5,'#eef0f2');g.addColorStop(1,'#b9bec4');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='rgba(80,80,90,.35)';x.font='800 15px Nunito, sans-serif';x.textAlign='center';
+ for(let yy=28;yy<H;yy+=34)for(let xx=50;xx<W;xx+=110)x.fillText('RUBBELN',xx+(yy/34%2)*30,yy);
+ x.fillStyle=L.col;x.font='22px "Permanent Marker", cursive';x.fillText(L.name,W/2,H/2+8);
+ x.globalCompositeOperation='destination-out';
+ let down=false,last=null,n=0;
+ const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+ const scr=(a,b)=>{x.lineWidth=36;x.lineCap='round';x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();if(++n%10===0)check()};
+ const check=()=>{const d=x.getImageData(0,0,cv.width,cv.height).data;let c=0,tot=0;for(let i=3;i<d.length;i+=64){tot++;if(d[i]<20)c++}if(c/tot>.55)settleLos()};
+ cv.addEventListener('pointerdown',e=>{down=true;cv.setPointerCapture(e.pointerId);last=pos(e);scr(last,{x:last.x+.1,y:last.y})});
+ cv.addEventListener('pointermove',e=>{if(!down)return;const p=pos(e);scr(last,p);last=p});
+ const up=()=>{if(down){down=false;check()}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+}
+const FIND=[
+ {id:'brot',name:'Angebissenes Brot',r:0,h:15,sell:.05,d:'+15 Essen. Nur ein bisschen angebissen.'},
+ {id:'lolli',name:'Halb gelutschter Lolli',r:0,h:5,sell:0,d:'+5 Essen. Schmeckt nach Hosentasche.'},
+ {id:'dose',name:'Halb volle Coladose',r:0,dd:15,sell:0,d:'+15 Trinken. Hoffentlich ist es Cola.'},
+ {id:'kippe',name:'Kippenstummel',r:0,sell:.02,d:'Noch zwei Züge drin. Wert: fast nichts.'},
+ {id:'schirm',name:'Kaputter Regenschirm',r:0,sell:.2,d:'Hält genau einen Tropfen ab.'},
+ {id:'socke',name:'Einzelne Socke',r:0,sell:.05,d:'Die andere sucht man ewig.'},
+ {id:'pfandbon',name:'Pfandbon',r:1,cash:1,sell:0,d:'Einlösen bringt ein paar Euro.'},
+ {id:'kaugummi',name:'Packung Kaugummi',r:1,dd:5,h:3,sell:.5,d:'Fast voll. +3 Essen, +5 Trinken.'},
+ {id:'schuh',name:'Einzelner Turnschuh',r:1,sell:1,d:'Fast neu. Größe 46.'},
+ {id:'handy',name:'Gefundenes Handy',r:2,sell:40,d:'Display gesprungen, läuft aber. Hehler oder Fundbüro?'},
+ {id:'ring',name:'Goldener Ehering',r:2,sell:80,d:'Innen eingraviert: „Für immer, Heike“.'}];
+const invDef=id=>{const f=FOOD.find(x=>x.id===id);return f?{...f,sell:r2(f.price*.4),food:1}:FIND.find(x=>x.id===id)};
+const invCount=()=>Object.values(S.inv||{}).reduce((a,b)=>a+b,0);
+const invCap=()=>8+(S.items.rucksack?4:0)+(S.items.wagen?4:0)+(S.items.boller?8:0);
+function invAdd(id){if(invCount()>=invCap())return false;S.inv=S.inv||{};S.inv[id]=(S.inv[id]||0)+1;return true}
+function invTake(id){if(!S.inv||!S.inv[id])return false;if(--S.inv[id]<=0)delete S.inv[id];return true}
+function rollFind(rep){const q=Math.random(),r=q<.013?2:q<.1?1:0,pool=FIND.filter(x=>x.r===r),it=pool[Math.floor(Math.random()*pool.length)];if(invAdd(it.id)){rep.got.push(it);S.found[it.id]=(S.found[it.id]||0)+1}else rep.invFull=1}
+function consume(f){
+ const n=needs(),now=Date.now();let t;
+ const over=!f.p&&((f.h&&n.h>=85)||(!f.h&&f.dd&&n.d>=85));
+ n.h=Math.min(100,n.h+(f.h||0));n.d=Math.min(100,n.d+(f.dd||0));n.p+=f.p||0;setNeeds(n);
+ if(over){S.sick=now+1800e3;t=`${S.name} hat sich übernommen. Ihm ist schlecht, 30 Min. arbeitet er langsamer.`}
+ else t=`${S.name}: ${f.name}. `+(f.id==='lolli'?'Schmeckt nach Hosentasche.':'Lecker.');
+ if(n.p>=2){S.ko={kind:'drunk',start:now,until:now+3600e3};t=`${S.name} ist voll wie ein Eimer und pennt mitten auf dem Gehweg ein. Eine Stunde lang zählen keine Schritte.`}
+ if(f.p||over||S.ko)addLog(t);toast(t);
+}
+function useItem(id,how){
+ const f=invDef(id);if(!f||!S.inv[id])return;
+ if(how==='sell'){invTake(id);S.money=r2(S.money+f.sell);toast(f.sell?`${f.name} verkauft für ${eur(f.sell)}.`:`${f.name} weggeworfen.`)}
+ else if(id==='pfandbon'){invTake(id);const m=r2(rnd(1,5));S.money=r2(S.money+m);S.earned=r2(S.earned+m);toast(`Pfandbon eingelöst: ${eur(m)}.`)}
+ else if(id==='handy'&&how==='hehler'){invTake(id);S.money=r2(S.money+40);S.earned+=40;const t=`${S.name} hat das Handy beim Hehler für 40,00 € vertickt. Keine Fragen gestellt.`;addLog(t);toast(t)}
+ else if(id==='handy'&&how==='fund'){invTake(id);S.money=r2(S.money+8);S.earned+=8;const t=`${S.name} hat das Handy im Fundbüro abgegeben. 8,00 € Finderlohn und ein gutes Gewissen.`;addLog(t);toast(t)}
+ else if(f.h||f.dd||f.p){invTake(id);consume(f)}
+ save();render();
+}
+function buyFood(id){
+ const f=FOOD.find(x=>x.id===id);if(invCount()>=invCap())return toast('Deine Taschen sind voll. Erst was benutzen oder verkaufen.');
+ if(S.money<f.price&&!(f.k&&S.money+10-(S.debt||0)>=f.price))return toast(f.k?'Zu wenig Geld, und Achims Deckel ist voll.':'Zu wenig Geld.');
+ pay(f.price,!!f.k);invAdd(id);toast(`${f.name} ist in deinen Taschen.`);save();render();
+}
+const hs=t=>{let h=5381;for(const c of t.toUpperCase().replace(/Ä/g,'AE').replace(/Ö/g,'OE').replace(/Ü/g,'UE').replace(/ß/g,'SS').replace(/[^A-Z]/g,''))h=((h*33)^c.charCodeAt(0))>>>0;return h};
+const CHEATS={
+ 712720016:()=>{S.money=r2(S.money+100);return '+100 € in die Kasse. Der Pfandgott ist mit dir.'},
+ 2487008927:()=>{S.bottles=cap();return 'Tüte randvoll mit Flaschen.'},
+ 1050312697:()=>{const now=Date.now();if(S.train){S.train.end=now;return 'Weiterbildung sofort fertig. Turbo!'}return 'Gerade läuft nichts, was man beschleunigen könnte.'},
+ 3420256335:()=>{walkSteps(1000);return ''},
+ 1630060389:()=>{const now=Date.now();S.uwe={start:now,until:now+2*3600e3,beers:0};return '„Ich bin Uwe, und ich bin auch dabei.“'},
+ 2837452118:()=>{setNeeds({h:100,d:100,p:0});S.sick=0;return 'Omas Suppe: satt, nicht durstig, stocknüchtern.'},
+ 133213886:()=>{const pool=FIND.filter(x=>x.r>=1),it=pool[Math.floor(Math.random()*pool.length)];return invAdd(it.id)?`Im Sperrmüll gefunden: ${it.name}.`:'Taschen voll, nix passt mehr rein.'},
+ 193453187:()=>{if(S.leo)return 'Leo ist doch schon längst bei dir.';S.leo=1;if(!S.pet){S.pet='leo';addLog(`Leo zieht bei ${S.name} ein. Ab jetzt wird gemeinsam gelatscht.`);return 'Leo zieht bei dir ein! Ab jetzt wird gemeinsam gelatscht.'}addLog(`Leo wartet auf dem Flohmarkt auf ${S.name}.`);return 'Leo ist freigeschaltet! Er wartet im Flohmarkt bei den Haustieren auf dich.'},
+ 3575749171:()=>{if(S.ko)S.ko.until=Date.now();S.gabiBan=0;S.gabiCd=0;return 'Gabi war nix. Alles vergessen, alles wieder frei.'}};
+let verTaps=[];
+const SHAME=['%n ist wieder da. %n redet nicht darüber.','%n hat dreimal im Brunnen geduscht. Hilft nicht.','%n starrt seit Stunden auf eine Wand. Gabi hat ihn gebrochen.','%n ist zurück und wechselt die Straßenseite, wenn er was Blondes sieht.'];
+const GABIART=`<rect x="-12" y="-26" width="10" height="24" rx="4" fill="#e9b892"/><rect x="2" y="-26" width="10" height="24" rx="4" fill="#e9b892"/><ellipse cx="-7" cy="-1" rx="8" ry="3" fill="#e86aa6"/><ellipse cx="7" cy="-1" rx="8" ry="3" fill="#e86aa6"/><path d="M-22 -24q-2 -30 6 -46q16 -8 32 0q8 16 6 46z" fill="#8a5fb0"/><path d="M-14 -24q0 -24 4 -38h20q4 14 4 38z" fill="#f4e9f4"/><g fill="#d36aa0"><circle cx="-6" cy="-52" r="1.6"/><circle cx="4" cy="-46" r="1.6"/><circle cx="-4" cy="-36" r="1.6"/><circle cx="6" cy="-30" r="1.6"/><circle cx="-8" cy="-28" r="1.6"/></g><rect x="-34" y="-44" width="13" height="20" rx="3" fill="#f2f2f2" stroke="#aaa"/><path d="M-31 -44v-6M-27 -44v-8M-24 -44v-5" stroke="#2f9a5c" stroke-width="2.4"/><rect x="21" y="-44" width="13" height="20" rx="3" fill="#f2f2f2" stroke="#aaa"/><path d="M24 -44v-7M28 -44v-5M31 -44v-8" stroke="#2f9a5c" stroke-width="2.4"/><path d="M-20 -66l-10 22M20 -66l10 22" stroke="#e9b892" stroke-width="7" stroke-linecap="round"/><circle cy="-80" r="12" fill="#e9b892"/><g fill="#f2d16b"><circle cx="-11" cy="-88" r="7"/><circle cx="11" cy="-88" r="7"/><circle cx="0" cy="-94" r="8"/><circle cx="-14" cy="-78" r="5"/><circle cx="14" cy="-78" r="5"/></g><path d="M-7 -84l5 2M7 -84l-5 2" stroke="#3a2a20" stroke-width="1.6"/><circle cx="-4" cy="-80" r="1.3" fill="#3a2a20"/><circle cx="4" cy="-80" r="1.3" fill="#3a2a20"/><path d="M-4 -73q4 -3 8 0" stroke="#c8302e" stroke-width="2.2" fill="none"/><circle cx="-8" cy="-76" r="2" fill="#f0a0a0" opacity=".7"/><circle cx="8" cy="-76" r="2" fill="#f0a0a0" opacity=".7"/>`;
+const today=()=>new Date().toLocaleDateString('sv-SE');
+const PAPER=[
+ {k:'find',b:'+10 % Funde',h:['„Stadtfest am Wochenende: Veranstalter rechnet mit Rekord-Müll“','„Hitzewelle: Deutsche trinken so viel wie nie“','„Fußball-EM: Public Viewing auf dem Marktplatz“']},
+ {k:'loot',b:'+15 % Fundstücke',h:['„Sperrmüll-Woche: Die ganze Stadt mistet aus“','„Umzugssaison: Studenten stellen alles auf die Straße“','„Horoskop: Waage verliert heute gern Sachen“']},
+ {k:'pfand',b:'+5 % Pfand',h:['„Pfandautomaten-Hersteller kündigt Kulanz-Woche an“','„Supermarkt rundet Pfandbons heute großzügig auf“']}];
+const paperOn=k=>!!(S.paper&&S.paper.day===today()&&Date.now()<S.paper.until&&S.paper.k===k);
+function buyPaper(){if(S.paper&&S.paper.day===today())return toast('Die Zeitung von heute hast du schon.');if(!pay(.8,true))return;const P=PAPER[Math.floor(Math.random()*PAPER.length)],now=Date.now();S.paper={day:today(),k:P.k,h:P.h[Math.floor(Math.random()*P.h.length)],until:now+4*3600e3,start:now};const t=`${S.name} liest Zeitung: ${S.paper.h} Bonus: ${P.b} für 4 Std.`;addLog(t);toast(t);save();render()}
+function pay(price,credit){if(S.money>=price){S.money=r2(S.money-price);return true}const room=10-(S.debt||0);if(credit&&S.money+room>=price){S.debt=r2((S.debt||0)+price-S.money);S.money=0;toast(`Achim schreibt an. Dein Deckel: ${eur(S.debt)}`);return true}toast(credit?'Zu wenig Geld, und Achims Deckel ist voll.':'Zu wenig Geld.');return false}
+function payDebt(){if(S&&S.debt>0&&S.money>0){const p=Math.min(S.debt,S.money);S.debt=r2(S.debt-p);S.money=r2(S.money-p);addLog(`Achim hat sich ${eur(p)} vom Deckel geholt. Achim vergisst nie.`+(S.debt?` Noch offen: ${eur(S.debt)}.`:' Deckel bezahlt!'))}}
+const findM=(t=Date.now())=>(1+.10*lv('prof')+sum('find')+(uweAt(t)?uweB():0)+(paperOn('find')?.1:0)+streakB())*work(t);
+const uweB=()=>S.uwe&&S.uwe.beers>=4?.3:.5;
+const lootM=()=>1+.08*lv('heinz')+sum('loot')+(paperOn('loot')?.15:0);
+const guard=(t=Date.now())=>uweAt(t)?1:(pet()&&pet().guard)||0;
+const uwePrice=()=>1.5;
+const UWE=['Uwe hat eine Flasche gefunden. Sie war leer. Uwe hat sie behalten.','Uwe hat „Ich bin auch dabei“ gesagt. Nochmal.','Uwe hat den Weg gezeigt. Falsch, aber mit Überzeugung.','Uwe trägt die Tüte. Also, er guckt die Tüte an.','Uwe hat einen Passanten nach Kleingeld gefragt. Für dich, sagt er.','Uwe hat einer Taube erklärt, wer hier das Sagen hat.','Uwe hat sich auf die Bank gesetzt, um „die Lage zu checken“.'];
+const pfand=()=>.25*(1+.05*lv('uschi')+(paperOn('pfand')?.05:0));
+const skCost=s=>Math.round(s.cost*1.6**lv(s.id)*100)/100;
+const skTime=s=>Math.round(s.time*1.6**lv(s.id));
+const eur=n=>n.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const r2=n=>Math.round(n*100)/100;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const dur=sec=>{sec=Math.max(0,Math.ceil(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?`${h} Std. ${m} Min.`:m?`${m}:${String(s).padStart(2,'0')} Min.`:`${s} Sek.`};
+const rank=()=>{let r=RANKS[0];for(const x of RANKS)if(S.total>=x[0])r=x;return r};
+const addLog=t=>{S.log.unshift({t,at:Date.now()});S.log=S.log.slice(0,60)};
+const stored=()=>{try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}};
+// Spielstand auf den aktuellen Stand bringen (auch Codes aus V1.6): nur ergänzen, nie umbenennen
+function norm(o){const f=fresh(),s=Object.assign(f,o);s.st=Object.assign(fresh().st,o.st||{});s.fc=Object.assign(fresh().fc,o.fc||{});s.wear=Object.assign(fresh().wear,o.wear||{});s.owned=Object.assign(fresh().owned,o.owned||{});s.streak=Object.assign(fresh().streak,o.streak||{});s.notif=Object.assign(fresh().notif,o.notif||{});if(!s.seed)s.seed=f.seed||Math.floor(Math.random()*4294967296);s.inv=s.inv||{};
+ if((o.v||1)<2){s.v=2;s.seed=Math.floor(Math.random()*4294967296);s.log=(s.log||[]).slice();s.log.unshift({t:'Pfandkönig 2.0: Ab jetzt zählen echte Schritte. Laufende Aufträge wurden abgebrochen, alles andere ist noch da.',at:Date.now()})}
+ delete s.job;return s}
+function sync(){const o=stored();if(o&&(o.rev||0)>(S.rev||0)){S=norm(o);return true}return false}
+const forceSave=()=>{const o=stored();S.rev=(o&&o.rev)||0;save()};
+function backup(){try{const B=JSON.parse(localStorage.getItem(KEY+'-bak')||'[]');if(B.length&&Date.now()-B[0].at<600e3)return;B.unshift({at:Date.now(),d:S});localStorage.setItem(KEY+'-bak',JSON.stringify(B.slice(0,5)))}catch(e){}}
+const save=()=>{if(sync()){render();return}payDebt();checkAch();S.rev=(S.rev||0)+1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}backup();pushApp()};
+const BIG=[[/Uwe ist raus/,'Uwe pennt'],[/Uwe singt jetzt/,'Uwe singt'],[/Erfolg freigeschaltet/,'Erfolg!'],[/Achims Auftrag erledigt/,'Auftrag erledigt!'],[/Durchhalte-Serie/,'Durchhalte-Serie!'],[/Meilenstein/,'Meilenstein!'],[/Tüte ist voll/,'Tüte voll!'],[/Krasser Fund/,'Krasser Fund!'],[/gekidnappt/,'Oh nein …'],[/Gabi hat dich gefickt/,'Mist!'],[/Überfall geglückt/,'Überfall geglückt!'],[/Ich bin Uwe/,'Uwe ist da!'],[/Uwe muss los/,'Tschüss, Uwe'],[/Uwe ist bei Gabi/,'Uwe ist weg'],[/Eimer/,'Vollrausch'],[/Kater/,'Guten Morgen …'],[/JACKPOT/,'JACKPOT!'],[/redet nicht|geduscht|auf eine Wand|Straßenseite/,'Wieder da']];
+const PQ=[];
+function popup(h,t){PQ.push([h,t]);if(PQ.length===1)showPop()}
+function showPop(){const [h,t]=PQ[0];$('#poph').textContent=h;$('#popt').textContent=t;$('#pop').classList.add('on')}
+function closePop(){PQ.shift();if(PQ.length)showPop();else $('#pop').classList.remove('on')}
+function toast(t){const big=BIG.find(([r])=>r.test(t));if(big)return popup(big[1],t);const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),Math.min(12000,Math.max(4500,t.length*70)))}
+function load(){try{const t=localStorage.getItem(KEY);if(t){S=norm(JSON.parse(t));return}}catch(e){}S=fresh()}
+let cr=null;const pts=new Map();let pd=0;
+function pickImg(file,cb){
+ if(!file)return;if(file.type&&!/^image\//.test(file.type))return toast('Das ist kein Bild.');
+ const u=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{cr={im,cb,u,ox:0,oy:0,base:400/Math.min(im.width,im.height)};$('#cz').value=100;$('#crop').classList.add('on');drawCrop()};
+ im.onerror=()=>{URL.revokeObjectURL(u);toast('Das Bild ließ sich nicht öffnen.')};
+ im.src=u;
+}
+function drawC(ctx,Z){const f=Z/400,sc=cr.base*$('#cz').value/100,w=cr.im.width*sc*f,h=cr.im.height*sc*f;ctx.fillStyle='#e9dcc4';ctx.fillRect(0,0,Z,Z);ctx.drawImage(cr.im,(Z-w)/2+cr.ox*f,(Z-h)/2+cr.oy*f,w,h)}
+const OV={rx:130,ry:162};
+function drawCrop(){if(!cr)return;const x=$('#cc').getContext('2d');drawC(x,400);x.save();x.fillStyle='rgba(20,14,10,.55)';x.beginPath();x.rect(0,0,400,400);x.ellipse(200,200,OV.rx,OV.ry,0,0,Math.PI*2);x.fill('evenodd');x.strokeStyle='#fff';x.lineWidth=3;x.setLineDash([10,8]);x.beginPath();x.ellipse(200,200,OV.rx,OV.ry,0,0,Math.PI*2);x.stroke();x.restore()}
+// Oval mit weichem Rand als PNG ausschneiden
+function cutFace(){const off=document.createElement('canvas');off.width=off.height=400;drawC(off.getContext('2d'),400);
+ const o=document.createElement('canvas');o.width=192;o.height=240;const g=o.getContext('2d');
+ g.drawImage(off,200-OV.rx,200-OV.ry,OV.rx*2,OV.ry*2,0,0,192,240);
+ g.globalCompositeOperation='destination-in';g.translate(96,120);g.scale(1,1.25);const rg=g.createRadialGradient(0,0,0,0,0,96);rg.addColorStop(.84,'#000');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(-96,-96,192,192);
+ return o.toDataURL('image/png')}
+function fitSvg(){return `<svg viewBox="-30 -112 60 116" width="100%" style="display:block" aria-label="Vorschau deines Penners"><rect x="-30" y="0" width="60" height="4" fill="#a39d95"/><rect x="-9" y="-22" width="7" height="22" rx="2" fill="#3b3b4a"/><rect x="2" y="-22" width="7" height="22" rx="2" fill="#3b3b4a"/>${bodySvg()}${scarfSvg()}${faceSvg('fcp',S.fc)}</svg>`}
+function openFit(){const c=S.fc;$('#fs').value=Math.round((c.s||1)*100);$('#fy').value=c.y||0;$('#fx').value=c.x||0;$('#fh').checked=c.hat!==false;$('#fitsvg').innerHTML=fitSvg();$('#fit').classList.add('on')}
+function fitInput(){S.fc={s:+$('#fs').value/100,y:+$('#fy').value,x:+$('#fx').value,hat:$('#fh').checked};$('#fitsvg').innerHTML=fitSvg()}
+function closeCrop(){if(cr)URL.revokeObjectURL(cr.u);cr=null;pts.clear();$('#crop').classList.remove('on')}
+function zoomBy(k){const z=$('#cz');z.value=Math.max(+z.min,Math.min(+z.max,+z.value*k));drawCrop()}
+function avatar(el){if(S.img){el.style.backgroundImage=`url(${S.img})`;el.textContent=''}else{el.style.backgroundImage='';el.textContent=(S.name[0]||'?').toUpperCase()}}
+
+// ===== Schritte → Flaschen =====
+// batches: [{start,end,n}] in zeitlicher Reihenfolge (start/end = Zeitstempel in ms, n = Schritte)
+const NOPE=['War nur ’ne Coladose. Ohne Pfand. Frechheit.','Flasche gesehen, hingebückt … war ein Glasbaustein.','Hier hat schon wer gesammelt. Gabi war schneller.','War ’ne Flasche Wein. Kein Pfand. Und leer. Doppelt traurig.','Eine Taube saß drauf. Die Taube hat gewonnen.','Nur ein Kronkorken. Den nimmt nicht mal Achim.','Das Glitzern war eine Pfütze. Mal wieder.','Flasche gefunden! Ach nee, ein Feuerlöscher.'];
+const SNIFF=['Du riechst schon Pfand …','Da hinten glitzert doch was …','Irgendwas klimpert im Gebüsch …','Die Nase sagt: gleich.','Da riecht’s nach Dosenbier …'];
+const STREAK=10000,yday=d=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()-1);return x.toLocaleDateString('sv-SE')};
+const streakOn=()=>!!(S.streak&&S.streak.n&&(S.streak.last===today()||S.streak.last===yday(today())));
+const streakB=()=>streakOn()?Math.min(.3,.02*S.streak.n):0;
+const km=()=>S.st.total*.00075;
+const KM=[[1,'Erster Kilometer! Einmal um den Block und zurück, aber mit Stil.'],[5,'5 km. Das ist einmal quer durch die Innenstadt.'],[10,'10 km gelatscht. Die Schuhsohlen melden sich.'],[21,'Ein Halbmarathon! Ohne Startnummer, dafür mit Tüte.'],[42,'Marathon! Die Medaille ist ein Kronkorken, aber immerhin.'],[100,'100 km. Das ist ungefähr einmal von Köln nach Dortmund.'],[250,'250 km. So weit wie von Hamburg nach Berlin. Zu Fuß. Mit Pfand.'],[500,'500 km. Einmal von Hamburg bis nach Frankfurt.'],[1000,'1.000 km! Das reicht von Flensburg fast bis nach Garmisch.'],[2000,'2.000 km. Das ist bis nach Rom und ein Stück zurück. Der Papst sammelt kein Pfand.'],[5000,'5.000 km. Fast bis nach New York. Wenn das Wasser nicht wäre.']];
+function ingest(batches){
+ const rep={raw:0,steps:0,bottles:0,lost:0,ko:0,half:0,capped:0,money:0,got:[],ev:[],nope:[],uwe:0};
+ for(const b of batches.slice().sort((x,y)=>x.end-y.end)){
+  let n=Math.max(0,Math.round(b.n||0));if(!n)continue;rep.raw+=n;
+  const day=new Date(b.end).toLocaleDateString('sv-SE');if(S.st.day!==day){S.st.day=day;S.st.today=0}
+  const ok=Math.max(0,Math.min(n,DAYMAX-S.st.today));rep.capped+=n-ok;S.st.today+=ok;n=ok;
+  // in Häppchen à 50 Schritte, damit Rausch/Gabi/Uwe zur richtigen Zeit greifen
+  const parts=Math.max(1,Math.ceil(n/50));
+  for(let k=0;k<parts;k++){
+   let c=Math.round(n*(k+1)/parts)-Math.round(n*k/parts);const t=b.start+(b.end-b.start)*(k+1)/parts,ko=koAt(t);
+   if(ko==='drunk'){rep.ko+=c;continue}
+   if(ko==='gabi'){const c2=Math.floor((c+S.st.half)/2);S.st.half=(c+S.st.half)%2;rep.half+=c-c2;c=c2}
+   walk(c,t,rep);
+  }
+  if(n)S.st.walk=Math.max(S.st.walk,b.end);
+ }
+ if(S.st.today>=STREAK&&S.streak.last!==S.st.day){S.streak.n=S.streak.last===yday(S.st.day)?S.streak.n+1:1;S.streak.last=S.st.day;S.streak.best=Math.max(S.streak.best||0,S.streak.n);rep.ev.push(`Durchhalte-Serie: ${S.streak.n}. Tag mit über 10.000 Schritten! Bonus jetzt +${Math.round(streakB()*100)} % Flaschen.`)}
+ while((S.kmDone||0)<KM.length&&km()>=KM[S.kmDone||0][0]){rep.ev.push('Meilenstein: '+KM[S.kmDone||0][1]);S.kmDone=(S.kmDone||0)+1}
+ if(rep.steps)questAdd('steps',rep.steps);if(rep.bottles)questAdd('bottles',rep.bottles);if(rep.got.length)questAdd('finds',rep.got.length);
+ if(rep.raw)report(rep);
+ return rep;
+}
+function walk(c,t,rep){
+ while(c>0){
+  if(!(S.st.next>0))S.st.next=Math.round(rnd(80,120)/findM(t));
+  const s=Math.min(c,S.st.next),before=S.st.total;c-=s;S.st.next-=s;S.st.total+=s;rep.steps+=s;
+  for(let k=Math.floor(before/1000)+1;k<=Math.floor(S.st.total/1000);k++)thousand(k,t,rep);
+  if(S.st.next<=0)spot(t,rep);
+ }
+}
+function spot(t,rep){
+ const r=Math.random();
+ if(r<.05)rep.nope.push(NOPE[Math.floor(Math.random()*NOPE.length)]);
+ else if(r<.15)putBottles(2,rep);else putBottles(1,rep);
+ if(Math.random()<.001){putBottles(20,rep);rep.ev.push('Goldgrube! Hinter dem Festzelt lag ein ganzer Kasten.')}
+ if(Math.random()<.045*lootM())rollFind(rep);
+}
+function thousand(i,t,rep){
+ if(!uweAt(t)&&!rep.uwe&&hrand(S.seed,i)<.03){S.uwe={start:t,until:t+2*3600e3,beers:0};rep.uwe=1;S.cnt.uwe=(S.cnt.uwe||0)+1;rep.ev.push('Plötzlich läuft einer im Jogginganzug neben dir her: „Ich bin Uwe, und ich bin auch dabei.“')}
+ if(S.items.harmonika&&Math.random()<.3){const m=r2(rnd(.2,1));gain(m,rep);rep.ev.push(`Mundharmonika gespielt: ${eur(m)} Schweigegeld.`)}
+ if(lv('dieter')&&Math.random()<Math.min(.6,.1*lv('dieter'))){const m=r2(rnd(.1,.5)*lv('dieter'));gain(m,rep);rep.ev.push(`Beim Kippen-Recycling ${eur(m)} gefunden.`)}
+ if(Math.random()<.05*(1+.08*lv('heinz'))){const nn=needs();nn.h=Math.min(100,nn.h+30);setNeeds(nn);rep.ev.push(['Eine Oma hat ihm ein Brötchen geschenkt.','Ein Bäcker hat ihm ein übrig gebliebenes Croissant gegeben.','Jemand hat ihm seine halbe Currywurst überlassen.'][Math.floor(Math.random()*3)]+' (+30 Essen)')}
+ if(Math.random()<.015&&S.bottles>0){
+  if(Math.random()<guard(t))rep.ev.push(`Einer wollte die Tüte klauen, aber ${uweAt(t)?'Uwe':pet().name} hat ihn verjagt.`);
+  else{const l=Math.ceil(S.bottles*.25);S.bottles-=l;rep.ev.push(`Mist, jemand hat ${l} Flaschen aus der Tüte geklaut.`)}}
+ if(S.pet==='leo'&&Math.random()<.1){const before=rep.bottles;putBottles(3+Math.floor(Math.random()*6),rep);rep.ev.push(rep.bottles>before?'Leo hat dir eine Flasche apportiert. Und noch eine. Und noch eine …':'Leo hat Flaschen angeschleppt, aber die Tüte ist voll.')}
+ if(uweAt(t)&&!rep.uweTalk&&Math.random()<.2){rep.uweTalk=1;rep.ev.push(UWE[Math.floor(Math.random()*UWE.length)])}
+}
+function putBottles(b,rep){const got=Math.max(0,Math.min(b,cap()-S.bottles));S.bottles+=got;S.total+=got;rep.bottles+=got;rep.lost+=b-got}
+function gain(m,rep){S.money=r2(S.money+m);S.earned=r2(S.earned+m);rep.money+=m}
+// Meldungen: beim Live-Laufen nur Wichtiges, im Tagebuch ein Eintrag pro Spaziergang
+function report(rep){
+ const n=S.name,f=x=>x.toLocaleString('de-DE'),now=Date.now(),big=rep.raw>=300;let parts=[];
+ if(big)parts.push(`${n} ist ${f(rep.raw)} Schritte gelaufen: +${rep.bottles} ${rep.bottles===1?'Flasche':'Flaschen'}.`);
+ if(rep.ko)parts.push(`${f(rep.ko)} Schritte hat er im Vollrausch verpennt, die zählen nicht.`);
+ if(rep.half&&big)parts.push('Nach der Sache mit Gabi zählt gerade nur jeder zweite Schritt.');
+ if(rep.capped)parts.push(`Mehr als ${f(DAYMAX)} Schritte am Tag zählen nicht. Hast du das Handy geschüttelt?`);
+ if(rep.lost&&!S.fullWarn){S.fullWarn=1;parts.push(`Die Tüte ist voll! ${rep.lost===1?'Eine Flasche':rep.lost+' Flaschen'} musste er liegen lassen. Ab zum Automaten!`)}
+ if(rep.got.length)parts.push('Gefunden: '+rep.got.map(x=>x.name).join(', ')+'.');
+ if(rep.invFull)parts.push('(Taschen voll, was liegen gelassen.)');
+ parts=parts.concat(rep.ev);if(!big)parts=parts.concat(rep.nope);
+ let t=parts.join(' ');if(rep.got.some(x=>x.r===2))t='Krasser Fund! '+t;
+ // Spaziergang im Tagebuch zusammenfassen
+ const se=S.sess;let le=se&&now-se.at<20*60e3&&S.log.find(e=>e.sid===se.id);
+ if(le){se.steps+=rep.steps;se.b+=rep.bottles;se.at=now}
+ else{S.sess={id:now,steps:rep.steps,b:rep.bottles,at:now};le={sid:now,at:now,t:''};S.log.unshift(le);S.log=S.log.slice(0,60)}
+ const s2=S.sess;le.t=`${n} war unterwegs: ${f(s2.steps)} Schritte, ${s2.b} ${s2.b===1?'Flasche':'Flaschen'}.`;
+ if(rep.ev.length||rep.got.length)addLog(t);
+ if(t)toast(t);
+ if(rep.bottles){const el=$('#bagp');el.classList.remove('gain');void el.offsetWidth;el.classList.add('gain')}
+ save();render();
+}
+function walkSteps(n){const now=Date.now();ingest([{start:now-n*10,end:now,n}])}
+// ===== Achims Auftrag des Tages =====
+const QK={
+ steps:{g:[[4000,1],[6000,1.5],[8000,2.5]],t:g=>`Lauf heute ${g.toLocaleString('de-DE')} Schritte. „Bewegung ist gut für die Leber“, sagt Achim.`},
+ bottles:{g:[[25,1],[40,1.5],[60,2.5]],t:g=>`Sammel heute ${g} Flaschen. Achim braucht Leergut für seine Statistik.`},
+ deposit:{g:[[2,1],[3,1.5]],t:g=>`Bring heute ${g}× Pfand zum Automaten. Achim will sehen, dass du fleißig bist.`},
+ finds:{g:[[2,1.5],[3,2]],t:g=>`Find heute ${g} Fundstücke. Achim sammelt alles, was komisch ist.`},
+ los:{g:[[1,1]],t:()=>'Kauf heute ein Rubbellos. Achim nennt das „Wirtschaft ankurbeln“.'}};
+function quest(){if(!S.quest||S.quest.day!==today()){const ks=Object.keys(QK),k=ks[Math.floor(Math.random()*ks.length)],o=QK[k].g[Math.floor(Math.random()*QK[k].g.length)];S.quest={day:today(),k,goal:o[0],rew:o[1],prog:0,done:false}}return S.quest}
+function questAdd(k,n){const q=quest();if(q.done||q.k!==k)return;q.prog=Math.min(q.goal,q.prog+n);if(q.prog<q.goal)return;
+ q.done=true;S.money=r2(S.money+q.rew);S.earned=r2(S.earned+q.rew);S.cnt.quests=(S.cnt.quests||0)+1;let t=`Achims Auftrag erledigt! Er schiebt dir ${eur(q.rew)} über den Tresen.`;
+ if(Math.random()<.3){const pool=FIND.filter(x=>x.r===1),it=pool[Math.floor(Math.random()*pool.length)];if(invAdd(it.id)){S.found[it.id]=(S.found[it.id]||0)+1;t+=` Und dazu: ${it.name}.`}}
+ addLog(t);setTimeout(()=>toast(t),50)}
+// ===== Erfolge =====
+const ACH=[
+ ['schritte1','Erste Schritte','1.000 Schritte gelaufen',()=>S.st.total>=1000],
+ ['km10','Schuhsohlen-Tester','10 km gelaufen',()=>km()>=10],
+ ['km100','Wanderpenner','100 km gelaufen',()=>km()>=100],
+ ['fl500','Tonnentaucher-Diplom','500 Flaschen gesammelt',()=>S.total>=500],
+ ['fl5000','Pfandbaron','5.000 Flaschen gesammelt',()=>S.total>=5000],
+ ['tag20','Latschen-Legende','20.000 Schritte an einem Tag',()=>S.st.day===today()&&S.st.today>=20000],
+ ['serie7','Durchhalter','7 Tage Serie mit 10.000 Schritten',()=>S.streak.n>=7],
+ ['serie30','Eiserner Penner','30 Tage Serie mit 10.000 Schritten',()=>S.streak.n>=30],
+ ['uwe3','Uwes Kumpel','Uwe 3× beim Laufen getroffen',()=>(S.cnt.uwe||0)>=3],
+ ['bier5','Spendierhosen','Uwe 5 Bier ausgegeben',()=>(S.cnt.beer||0)>=5],
+ ['gabi3','Gabis Albtraum','Gabi 3× erfolgreich überfallen',()=>(S.cnt.gabiWin||0)>=3],
+ ['wohnwagen','Wohnwagen-Erfahrung','Von Gabi gekidnappt worden',()=>(S.cnt.kidnap||0)>=1],
+ ['jackpot','Glückspilz','Beim Rubbellos mindestens 50 € gewonnen',()=>(S.cnt.jackpot||0)>=1],
+ ['auftrag10','Achims Liebling','10 Aufträge von Achim erledigt',()=>(S.cnt.quests||0)>=10],
+ ['album','Sammler','Jedes Fundstück einmal gefunden',()=>FIND.every(f=>S.found[f.id])],
+ ['boller','Fuhrunternehmer','Bollerwagen gekauft',()=>!!S.items.boller],
+ ['schick','Modepenner','5 Klamotten gekauft',()=>Object.keys(S.owned).length>=8],
+ ['krone','Majestät','Die Pfandkönig-Krone gekauft',()=>!!S.owned.krone],
+ ['koenig','Pfandkönig','Rang „Pfandkönig“ erreicht',()=>S.total>=20000]];
+function checkAch(){const silent=!S.achInit;for(const [id,n,d,c] of ACH){if(S.ach[id])continue;let ok=false;try{ok=c()}catch(e){}if(!ok)continue;S.ach[id]=Date.now();if(!silent){const t=`Erfolg freigeschaltet: „${n}“ – ${d}.`;addLog(t);setTimeout(()=>toast(t),80)}}S.achInit=1}
+// ===== Klamotten (nur zum Angeben) =====
+const WEAR=[
+ {id:'rot',slot:'hat',name:'Rote Bommelmütze',price:0,col:'#c8402e'},
+ {id:'gruen',slot:'hat',name:'Grüne Bommelmütze',price:10,col:'#2f8a4c'},
+ {id:'blau',slot:'hat',name:'Blaue Bommelmütze',price:15,col:'#2c5fa0'},
+ {id:'tarn',slot:'hat',name:'Bundeswehr-Mütze',price:40,col:'#5f6b3a'},
+ {id:'goldm',slot:'hat',name:'Goldene Bommelmütze',price:400,col:'#d4a72c'},
+ {id:'krone',slot:'hat',name:'Pfandkönig-Krone (Pappe, golden angemalt)',price:2500,col:'#e2b63a'},
+ {id:'braun',slot:'jacket',name:'Alte Cordjacke',price:0,col:'#7b5a3a'},
+ {id:'jeans',slot:'jacket',name:'Jeansjacke mit Aufnähern',price:25,col:'#3d5f8a'},
+ {id:'trainer',slot:'jacket',name:'Trainingsjacke wie Uwe',price:60,col:'#2c4fa0'},
+ {id:'bademantel',slot:'jacket',name:'Rosa Bademantel aus dem Hotel',price:150,col:'#e48fb0'},
+ {id:'leder',slot:'jacket',name:'Lederjacke (riecht nach Abenteuer)',price:300,col:'#2a2420'},
+ {id:'anzug',slot:'jacket',name:'Anzug vom Sperrmüll',price:1200,col:'#30343c'},
+ {id:'none',slot:'scarf',name:'Kein Schal',price:0},
+ {id:'fan',slot:'scarf',name:'Fußballschal',price:20,col:'#c8302e'},
+ {id:'boa',slot:'scarf',name:'Federboa',price:200,col:'#e86aa6'}];
+const wearOf=slot=>WEAR.find(w=>w.id===S.wear[slot])||WEAR.find(w=>w.slot===slot);
+function buyWear(id){const w=WEAR.find(x=>x.id===id);if(!w)return;if(!S.owned[id]){if(S.money<w.price)return toast('Zu wenig Geld.');S.money=r2(S.money-w.price);S.owned[id]=1;addLog(`${S.name} hat sich ${w.name} gegönnt.`)}S.wear[w.slot]=id;toast(`${S.name} trägt jetzt: ${w.name}.`);save();render()}
+function hatSvg(cx,top,w,h,s){const W=wearOf('hat');if(W.id==='krone')return `<path d="M${cx-w*.5} ${top+h*.2}v${-h*.32}l${w*.25} ${h*.16}l${w*.25} ${-h*.26}l${w*.25} ${h*.26}l${w*.25} ${-h*.16}v${h*.32}z" fill="${W.col}" stroke="#a87f1c" stroke-width=".8"/><circle cx="${cx}" cy="${top-h*.02}" r="${1.4*s}" fill="#c8302e"/>`;
+ return `<path d="M${cx-w*.62} ${top+h*.26}Q${cx} ${top-h*.55} ${cx+w*.62} ${top+h*.26}Q${cx} ${top+h*.1} ${cx-w*.62} ${top+h*.26}Z" fill="${W.col}"/><circle cx="${cx}" cy="${top-h*.17}" r="${3.5*s}" fill="${W.col}"/>`}
+function scarfSvg(){const W=wearOf('scarf');if(W.id==='none')return '';if(W.id==='boa')return `<path d="M-11 -53q11 6 22 0" stroke="${W.col}" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M-9 -51q-3 10 -1 16" stroke="${W.col}" stroke-width="4" stroke-linecap="round" fill="none"/>`;
+ return `<path d="M-10 -54q10 5 20 0v4q-10 5 -20 0z" fill="${W.col}"/><rect x="-9" y="-51" width="5" height="16" fill="${W.col}"/><path d="M-9 -45h5M-9 -40h5" stroke="#fff" stroke-width="1.6"/>`}
+function bodySvg(){const J=wearOf('jacket'),dark=J.id==='braun'?'#5c4229':'rgba(0,0,0,.3)';return `<path d="M-14 -20L-12 -52Q0 -58 12 -52L14 -20Z" fill="${J.col}"/><path d="M0 -55V-22" stroke="${dark}" stroke-width="1.5"/>${J.id==='anzug'?'<path d="M-3 -54l3 8 3 -8z" fill="#fff"/><path d="M0 -50l-1.5 2 1.5 10 1.5 -10z" fill="#c8302e"/>':''}${J.id==='trainer'?'<path d="M-12 -50v28M12 -50v28" stroke="#fff" stroke-width="1.4"/>':''}`}
+// ===== Benachrichtigungen (Einstellungen + Daten für die App) =====
+const NOTIF=[['full','Tüte voll','„Deine Tüte ist voll – ab zum Automaten!“'],['uwe','Uwe ist da','„Ich bin Uwe, und ich bin auch dabei.“'],['train','Weiterbildung fertig','wenn ein Lehrer mit dir fertig ist'],['ko','Ausgeschlafen','wenn der Rausch oder die Sache mit Gabi vorbei ist'],['gabi','Gabi wieder unvorsichtig','wenn du Gabi wieder überfallen kannst'],['streak','Serie in Gefahr','abends um 20 Uhr, wenn dir noch Schritte für die Serie fehlen'],['quest','Neuer Auftrag','morgens, wenn Achim einen neuen Auftrag hat']];
+// Alles, was die App im Hintergrund braucht, um die richtigen Meldungen zur richtigen Zeit zu schicken
+function appInfo(){const tr=S.train&&SK.find(s=>s.id===S.train.id);return{v:1,notif:S.notif,name:S.name,bagFree:Math.max(0,cap()-S.bottles),stepsPerBottle:Math.round(100/(1.05*findM())),total:S.st.total,seed:S.seed,uweUntil:S.uwe?S.uwe.until:0,
+ trainEnd:S.train?S.train.end:0,trainText:tr?`${tr.who} ist fertig: „${tr.name}“ Stufe ${lv(tr.id)+1}.`:'',koEnd:S.ko?S.ko.until:0,koText:S.ko?(S.ko.kind==='gabi'?`${S.name} ist wieder klar im Kopf.`:`${S.name} hat seinen Rausch ausgeschlafen.`):'',
+ gabiReady:Math.max(S.gabiCd||0,S.gabiBan||0),streakDay:S.st.day,streakLast:S.streak.last,koStart:S.ko?S.ko.start:0,koKind:S.ko?S.ko.kind:"",streakToday:S.st.today,streakN:S.streak.n,streakDone:S.streak.last===S.st.day,streakGoal:STREAK}}
+window.pfandIn=b=>{try{if(Array.isArray(b)&&b.length){ingest(b);save();render()}return true}catch(e){return false}};
+function pushApp(){try{if(window.PfandNative&&PfandNative.update)PfandNative.update(JSON.stringify(appInfo()))}catch(e){}}
+// ===== Sofort-Aktionen =====
+function busyMsg(){return S.ko.kind==='gabi'?`${S.name} muss erst mal klarkommen.`:`${S.name} pennt seinen Rausch aus.`}
+function play(k,ms){anim={k,until:Date.now()+ms}}
+function deposit(){
+ if(koOn())return toast(busyMsg());if(!S.bottles)return toast('Keine Flaschen in der Tüte.');
+ const b=S.bottles,dm=dumb(),m=r2(b*pfand()*(1-dm*.5));S.bottles=0;S.fullWarn=0;questAdd('deposit',1);S.money=r2(S.money+m);S.earned=r2(S.earned+m);
+ const t=`${S.name} hat ${b} Flaschen abgegeben und ${eur(m)} bekommen.`+(dm?' Hat sich besoffen verzählt.':'')+(Math.random()<.12?' Der Automat hat dreimal „Bitte warten“ gesagt.':'');
+ play('deposit',2500);addLog(t);toast(t);save();render();
+}
+function water(){
+ if(koOn())return toast(busyMsg());const now=Date.now();
+ if(now<(S.waterAt||0)+WATERCD)return toast(`Am Brunnen hängt der Hausmeister rum. Wieder in ${dur((S.waterAt+WATERCD-now)/1000)}.`);
+ S.waterAt=now;const nn=needs();nn.d=Math.min(100,nn.d+60);setNeeds(nn);play('water',2500);
+ toast(`${S.name} hat am Brunnen getrunken. Schmeckt nach Rohr, aber hilft.`);save();render();
+}
+function gabi(){
+ if(koOn())return toast(busyMsg());const now=Date.now(),n=S.name;
+ if(now<(S.gabiBan||0))return toast(`${n} traut sich gerade nicht in Gabis Nähe.`);
+ if(now<(S.gabiCd||0))return toast(`Gabi ist noch auf der Hut. Wieder in ${dur((S.gabiCd-now)/1000)}.`);
+ S.gabiCd=now+GABICD;play('gabi',3000);
+ const u=uweReal(),ch=Math.max(.1,.45+guard()*.15+(u?.1:0)-dumb()-(sick()?.1:0)),r=Math.random();let t;
+ if(r<ch){const b=Math.min(cap()-S.bottles,Math.round(rnd(15,40))),m=r2(rnd(0,2));S.bottles+=b;S.total+=b;S.money=r2(S.money+m);S.earned=r2(S.earned+m);S.cnt.gabiWin=(S.cnt.gabiWin||0)+1;t=`Überfall geglückt! ${n} hat Gabi die Tüte abgenommen: ${b} Flaschen`+(m?` und ${eur(m)}`:'')+'. Gabi schwört Rache.'}
+ else if(r<ch+(1-ch)*.7){const m=r2(Math.min(S.money*.2,5)),b=Math.ceil(S.bottles*.3);S.money=r2(S.money-m);S.bottles-=b;t=`Gabi hat dich gefickt. Sie nimmt dir ${eur(m)}`+(b?` und ${b} Flaschen`:'')+' ab und lacht dabei.'}
+ else{const m=r2(Math.min(S.money*.1,3));S.money=r2(S.money-m);S.ko={kind:'gabi',start:now,until:now+3*3600e3};S.gabiBan=S.ko.until+2*3600e3;S.cnt.kidnap=(S.cnt.kidnap||0)+1;t=`Gabi hat ${n} gekidnappt und in ihren Wohnwagen gezerrt. Gabi hat dich gefickt. Im wahrsten Sinne. ${n} muss erst mal klarkommen. 3 Std. lang zählt nur jeder zweite Schritt.`;if(u&&Math.random()<.4){S.uwe=null;t+=' Uwe ist bei Gabi geblieben.'}}
+ addLog(t);toast(t);save();render();
+}
+function startTrain(id){
+ const s=SK.find(x=>x.id===id);if(S.train)return toast('Es läuft schon eine Weiterbildung.');
+ if(lv(id)>=10)return toast('Mehr kann dir da keiner beibringen.');
+ const c=skCost(s);if(S.money<c)return toast(`Zu wenig Geld. ${s.who} will ${eur(c)}.`);
+ S.money=r2(S.money-c);const now=Date.now();S.train={id,start:now,end:now+skTime(s)*1000*(1+dumb())/(1+buff())};
+ addLog(`${S.name} lernt bei ${s.who}: „${s.name}“.`);save();render();
+}
+function finishTrain(){const s=SK.find(x=>x.id===S.train.id);S.train=null;S.skills[s.id]=lv(s.id)+1;const t=`${s.who} hat ${S.name} „${s.name}“ beigebracht. Jetzt Stufe ${lv(s.id)}.`;addLog(t);toast(t)}
+function buyItem(id){const i=ITEMS.find(x=>x.id===id);if(S.items[id])return;if(S.money<i.price)return toast('Zu wenig Geld.');S.money=r2(S.money-i.price);S.items[id]=1;addLog(`${S.name} hat auf dem Flohmarkt ${i.name} gekauft.`);toast(`${i.name} gekauft!`);save();render()}
+function buyPet(id){const p=PETS.find(x=>x.id===id);if(S.pet===id||(p.secret&&!S.leo))return;const price=S.keep===id?0:p.price;if(S.money<price)return toast('Zu wenig Geld.');const old=pet();S.money=r2(S.money-price);S.pet=id;if(S.keep===id)S.keep=null;
+ let rel='';if(old&&old.secret)rel=`${old.name} wartet auf dem Flohmarkt, bis du ihn wieder holst. `;else if(old&&p.secret){S.keep=old.id;rel=`${old.name} passt solange zu Hause auf und kann jederzeit zurück. `}else if(old)rel=`${old.name} wurde im Park freigelassen. `;
+ const t=rel+`${p.name} zieht bei ${S.name} ein.`;addLog(t);toast(t);save();render()}
+function dice(bet){
+ if(S.money<bet)return toast('So viel hast du nicht.');
+ const d=()=>1+Math.floor(Math.random()*6);let p=[d(),d()],k=[d(),d()],cheat=false;
+ if(lv('kalle')&&Math.random()<Math.min(.7,.08*lv('kalle'))){const i=p[0]<p[1]?0:1,nv=d();if(nv>p[i]){p[i]=nv;cheat=true}}
+ let shaky=false;if(dumb()&&Math.random()<dumb()+.2){const i=p[0]>p[1]?0:1;if(p[i]>1){p[i]--;shaky=true}}
+ const a=p[0]+p[1],b=k[0]+k[1];let t;
+ if(a>b){S.money=r2(S.money+bet);t=`Gewonnen! +${eur(bet)}`}else if(a<b){S.money=r2(S.money-bet);t=`Verloren. −${eur(bet)}`}else t='Unentschieden, Kalle gibt eine Runde Leitungswasser aus.';
+ if(cheat)t+=' (heimlich nachgewürfelt)';if(shaky)t+=' (zittrige Hand)';
+ const f=x=>x.map(v=>`<span class="die">${v}</span>`).join('');$('#pd').innerHTML=f(p);$('#kd').innerHTML=f(k);$('#dres').textContent=t;
+ if(Math.abs(bet)>=5&&a!==b)addLog(`Kneipe: ${S.name} hat um ${eur(bet)} gewürfelt und ${a>b?'gewonnen':'verloren'}.`);
+ save();render();
+}
+
+const ART={
+ ratte:`<path d="M8 -3q8 2 11 -3" stroke="#d99a9a" stroke-width="1.6" fill="none"/><path d="M20.5 -7l1.5 -1.4" stroke="#d99a9a" stroke-width="1.6"/><ellipse cx="2" cy="-5" rx="9" ry="5" fill="#7d7a76"/><path d="M-3 -9l2 -2 1 2 2 -2 1 2 2 -2" stroke="#5f5b57" fill="none"/><circle cx="-8" cy="-6" r="4" fill="#8a8681"/><circle cx="-6.5" cy="-10" r="2" fill="#c9a0a0"/><circle cx="-9.5" cy="-7" r=".9" fill="#111"/><circle cx="-12" cy="-5.5" r="1" fill="#d99a9a"/><rect x="-5" y="-1" width="2" height="1.5" fill="#6a6662"/><rect x="5" y="-1" width="2" height="1.5" fill="#6a6662"/><circle class="fly" cx="-2" cy="-16" r="1" fill="#222"/><circle class="fly f2" cx="6" cy="-19" r="1" fill="#222"/>`,
+ taube:`<path d="M2 -1v1.5M-1 -1l-1 1.5" stroke="#e07a3a" stroke-width="1.2"/><ellipse cx="0" cy="-6" rx="7" ry="5" fill="#8f97a3"/><path d="M3 -8q6 1 7 4l-6 0z" fill="#6f7784"/><circle cx="-5" cy="-11" r="3.4" fill="#7d8594"/><path d="M-7 -9q2 2 4 0" stroke="#4fae8a" stroke-width="1.5" fill="none"/><path d="M-8.5 -11.5l-2.5 1 2.5 .6z" fill="#e07a3a"/><circle cx="-5.5" cy="-12" r=".8" fill="#c33"/>`,
+ dackel:`<path d="M12 -10q5 -4 6 -9" stroke="#7a4019" stroke-width="2" fill="none"/><rect x="-11" y="-4" width="3" height="4" fill="#6b3816"/><rect x="-5" y="-4" width="3" height="4" fill="#6b3816"/><rect x="5" y="-4" width="3" height="4" fill="#6b3816"/><rect x="9" y="-4" width="3" height="4" fill="#6b3816"/><rect x="-13" y="-12" width="27" height="9" rx="4.5" fill="#8a4b22"/><circle cx="-15" cy="-14" r="5" fill="#8a4b22"/><ellipse cx="-20.5" cy="-12.5" rx="4" ry="2.6" fill="#8a4b22"/><circle cx="-24" cy="-13" r="1.2" fill="#111"/><ellipse cx="-13" cy="-11" rx="2.2" ry="4.5" fill="#5e2f11"/><circle cx="-16.5" cy="-15.5" r=".9" fill="#111"/>`,
+ rex:`<path d="M12 -4q8 0 9 -8" stroke="#3a2a1a" stroke-width="3" fill="none"/><ellipse cx="5" cy="-8" rx="9" ry="8" fill="#b07a3c"/><ellipse cx="6" cy="-13" rx="7" ry="5" fill="#2b2420"/><rect x="-7" y="-26" width="9" height="24" rx="4" fill="#c08a48"/><rect x="-6" y="-8" width="3" height="8" fill="#a06a30"/><rect x="-1" y="-8" width="3" height="8" fill="#a06a30"/><circle cx="-4" cy="-30" r="6.5" fill="#b07a3c"/><path d="M-9 -34l1 -8 4 6zM0 -35l2 -8 2 7z" fill="#2b2420"/><ellipse cx="-10" cy="-28" rx="4.5" ry="3" fill="#b07a3c"/><path d="M-8 -32q4 -2 6 1" stroke="#2b2420" stroke-width="2.5" fill="none"/><circle cx="-14" cy="-28.5" r="1.3" fill="#111"/><circle cx="-5.5" cy="-31.5" r="1" fill="#111"/>`,
+ bruno:`<ellipse cx="0" cy="-7" rx="9" ry="7" fill="#e0a050"/><ellipse cx="-1" cy="-5" rx="5" ry="4.5" fill="#f6e2c2"/><circle cx="-6" cy="-14" r="2.2" fill="#e0a050"/><circle cx="5" cy="-14" r="2.2" fill="#e0a050"/><path d="M-6 -10l3 1.2M4 -10l-3 1.2" stroke="#2a1d14" stroke-width="1.3"/><circle cx="-3.5" cy="-8.6" r=".9" fill="#111"/><circle cx="2" cy="-8.6" r=".9" fill="#111"/><circle cx="-1" cy="-6.5" r=".9" fill="#d07a7a"/><rect x="-8" y="-4.5" width="15" height="2.4" rx="1" fill="#222"/><path d="M-6 -4.5l1 -2 1 2M-2 -4.5l1 -2 1 2M2 -4.5l1 -2 1 2" fill="#ccc"/>`};
+const UWEART=`<rect x="-8" y="-22" width="7" height="20" fill="#2c4fa0"/><rect x="1" y="-22" width="7" height="20" fill="#2c4fa0"/><path d="M-6 -22v20M7 -22v20" stroke="#fff" stroke-width="1"/><rect x="-10" y="-3" width="9" height="4" rx="2" fill="#f2f2f2"/><rect x="1" y="-3" width="9" height="4" rx="2" fill="#f2f2f2"/><path d="M-13 -22l1 -28q12 -6 24 0l1 28z" fill="#2c4fa0"/><path d="M-12 -48v26M12 -48v26" stroke="#fff" stroke-width="1.4"/><path d="M0 -50v28" stroke="#c9d3ea" stroke-width="1"/><rect x="12" y="-36" width="5" height="8" rx="1" fill="#c0c4c8" stroke="#888" stroke-width=".6"/><rect x="12" y="-33" width="5" height="2.5" fill="#c8402e"/><circle cy="-60" r="10" fill="#e3b08a"/><path d="M-9 -64q9 -9 18 0q-2 -6 -9 -7q-7 1 -9 7z" fill="#6b5a4a"/><circle cx="-3.5" cy="-61" r="1.2" fill="#3a2a20"/><circle cx="3.5" cy="-61" r="1.2" fill="#3a2a20"/><path d="M-3 -55h6" stroke="#3a2a20" stroke-width="1.2"/><g fill="#8b7b6c"><circle cx="-5" cy="-53" r=".5"/><circle cx="-2" cy="-52" r=".5"/><circle cx="1" cy="-52.5" r=".5"/><circle cx="4" cy="-53" r=".5"/><circle cx="-3.5" cy="-54.5" r=".5"/><circle cx="2.5" cy="-54.5" r=".5"/></g>`;
+const walking=()=>Date.now()-S.st.walk<10*60e3;
+// Leo: Alaskan Malamute – grau-weiß, weiße Gesichtsmaske, Bernsteinaugen, Stehohren, buschige Ringelrute
+ART.leo=`<path d="M12 -16q11 -1 10.5 -11q-.5 -7 -7.5 -5.5q4.5 1.5 3 6q-1.6 4.4 -7.5 5z" fill="#ece8e1" stroke="#c4beb3" stroke-width=".6"/>
+<rect x="-8.5" y="-9" width="4" height="9" rx="1.8" fill="#f3f0ea"/><rect x="-3.5" y="-9" width="4" height="9" rx="1.8" fill="#e4e0d8"/><rect x="7" y="-9" width="4" height="9" rx="1.8" fill="#f3f0ea"/><rect x="11.5" y="-9" width="4" height="9" rx="1.8" fill="#e4e0d8"/>
+<ellipse cx="3.5" cy="-13.5" rx="13" ry="7.5" fill="#8f8b86"/><ellipse cx="3" cy="-9.8" rx="11" ry="3.8" fill="#f3f0ea"/><path d="M-3 -20q7 -3 15 .5" stroke="#6f6b66" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<ellipse cx="-8" cy="-15" rx="7" ry="8.5" fill="#f6f4ef"/>
+<path d="M-15 -28.4l1.4 -6.4 3 5.6z" fill="#66625d"/>
+<path d="M-11 -28l2.6 -7.4 3.4 7.2z" fill="#7a766f"/><path d="M-9.8 -28.6l1.4 -4.2 1.8 4z" fill="#e3c4bb"/>
+<ellipse cx="-12.5" cy="-22" rx="7.8" ry="6.8" fill="#f6f4ef"/>
+<path d="M-19.6 -23Q-19 -29.6 -12 -29.7Q-5.2 -29.4 -4.8 -21Q-7 -23.8 -10 -23.4Q-12 -26.6 -14.8 -23.6Q-17.4 -24.6 -19.6 -23z" fill="#8f8b86"/>
+<path d="M-18.5 -24q-4.6 .2 -6.2 1.7q-1 1.7 -.3 2.9q1.7 1.6 6.5 1.3z" fill="#f6f4ef"/>
+<circle cx="-24.6" cy="-22" r="1.45" fill="#1d1d1d"/><path d="M-23.6 -18.9q1.8 1 3.6 .2" stroke="#6b6661" stroke-width=".55" fill="none"/>
+<ellipse cx="-16.2" cy="-23" rx="1.55" ry="1.15" fill="#c98a2a" stroke="#3a3330" stroke-width=".5"/><circle cx="-16.5" cy="-23" r=".55" fill="#1d1d1d"/>`;
+// Gesicht aus dem Foto: weiches Oval mit Hals und Mütze, Größe/Lage einstellbar
+function faceSvg(id,c){c=c||{};const s=c.s||1,w=24*s,h=30*s,cx=c.x||0,cy=-66+(c.y||0),top=cy-h/2;
+ const hat=c.hat!==false?hatSvg(cx,top,w,h,s):'';
+ return `<path d="M-4.5 -60v5h9v-5z" fill="#e8b98f"/><clipPath id="${id}"><ellipse cx="${cx}" cy="${cy}" rx="${w/2}" ry="${h/2}"/></clipPath><image href="${S.img}" x="${cx-w/2}" y="${top}" width="${w}" height="${h}" clip-path="url(#${id})" preserveAspectRatio="xMidYMid slice"/>${hat}`}
+const faceTop=()=>-66+(S.fc.y||0)-15*(S.fc.s||1);
+function scene(){
+ const h=new Date().getHours(),day=h>=7&&h<19,k=koOn()?'ko_'+S.ko.kind:Date.now()<anim.until?anim.k:walking()?'walk':'idle',rest=k==='idle'||k==='ko_drunk',face=S.face&&S.img;
+ const x={idle:78,walk:215,deposit:292,beg:150,water:180,gabi:140,ko_drunk:150,ko_gabi:150}[k],lie=k==="idle"||k==="ko_drunk",fill=Math.min(1,S.bottles/cap());
+ const stars=day?'':[[30,20],[80,40],[140,15],[200,35],[260,18],[330,30],[300,55],[110,60]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="1.4" fill="#fff" opacity=".8"/>`).join('');
+ const necks=Array.from({length:Math.round(fill*4)},(_,i)=>`<rect x="${14+i*3}" y="-46" width="2.4" height="8" rx="1" fill="#2f9a5c"/>`).join('');
+ const eyes=rest?`<path d="M-5 -63h3M2 -63h3" stroke="#3a2a20" stroke-width="1.4"/>`:`<circle cx="-3.5" cy="-63" r="1.3" fill="#3a2a20"/><circle cx="3.5" cy="-63" r="1.3" fill="#3a2a20"/>`;
+ const shame=k==='ko_gabi'?`<circle cx="-6" cy="${face?-63:-61}" r="4.5" fill="#e8b98f" stroke="#c9946a"/><circle cx="6" cy="${face?-63:-61}" r="4.5" fill="#e8b98f" stroke="#c9946a"/><g transform="translate(0 ${face?-112:-98})"><ellipse rx="14" ry="6" fill="#7d8594"/><ellipse cx="-8" cy="-3" rx="7" ry="5" fill="#7d8594"/><ellipse cx="7" cy="-4" rx="8" ry="6" fill="#7d8594"/><path class="rain" d="M-8 6v5M0 7v5M8 6v5" stroke="#6fa8dc" stroke-width="1.6"/></g>`:'';
+ const extra=k==='beg'?`<rect x="-30" y="-30" width="18" height="14" fill="#c99a5b" stroke="#8a6a40"/><path d="M-27 -24h12M-27 -20h9" stroke="#3a2a20"/><path d="M14 -8h8l-1 8h-6z" fill="#ddd" stroke="#999"/>`:'';
+ return `<svg viewBox="0 0 360 200" role="img" aria-label="${S.name} – ${k==='walk'?'ist unterwegs':k==='idle'?'schläft auf der Parkbank':'ist beschäftigt'}">
+ <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${day?'#7fb6dd':'#141a33'}"/><stop offset="1" stop-color="${day?'#cfe6f2':'#2d3557'}"/></linearGradient></defs>
+ <rect width="360" height="200" fill="url(#sky)"/>${stars}
+ <circle cx="${day?300:60}" cy="38" r="16" fill="${day?'#fff3b0':'#e9e6d6'}"/>
+ <g fill="${day?'#b4a48f':'#2a2c40'}"><rect x="0" y="70" width="70" height="100"/><rect x="72" y="90" width="60" height="80"/><rect x="250" y="60" width="110" height="110"/></g>
+ <g fill="${day?'#d9cbb5':'#f2d27a'}" opacity="${day?.6:.85}"><rect x="12" y="84" width="10" height="12"/><rect x="40" y="110" width="10" height="12"/><rect x="88" y="104" width="10" height="12"/><rect x="270" y="78" width="10" height="12"/><rect x="320" y="100" width="10" height="12"/><rect x="295" y="120" width="10" height="12"/></g>
+ <rect y="165" width="360" height="35" fill="${day?'#6f6a66':'#2f2c2b'}"/><rect y="160" width="360" height="7" fill="${day?'#a39d95':'#4a4643'}"/>
+ <g><rect x="178" y="70" width="4" height="92" fill="#3d3d3d"/><path d="M168 70h24l-4 -8h-16z" fill="#3d3d3d"/>${day?'':'<path d="M170 72l-22 90h68l-22 -90z" fill="#ffd27a" opacity=".16"/>'}</g>
+ <g transform="translate(36 132)"><rect width="76" height="7" rx="2" fill="#8a5a33"/><rect y="-14" width="76" height="6" rx="2" fill="#8a5a33"/><rect x="6" y="7" width="4" height="22" fill="#444"/><rect x="66" y="7" width="4" height="22" fill="#444"/></g>
+ <g transform="translate(240 128)"><path d="M0 0h26l-3 34h-20z" fill="#2c6f9e"/><rect x="-2" y="-4" width="30" height="6" rx="2" fill="#24577c"/><path d="M6 -4l2 -8 3 8M15 -4l3 -10 2 10" stroke="#2f9a5c" stroke-width="3"/></g>
+ <g transform="translate(306 104)"><rect width="40" height="58" rx="4" fill="#e7e2d8" stroke="#9a948a" stroke-width="2"/><rect x="6" y="8" width="28" height="12" rx="2" fill="#2f9a5c"/><text x="20" y="17.5" text-anchor="middle" font-size="8" font-weight="800" fill="#fff" font-family="Nunito">PFAND</text><circle cx="20" cy="36" r="8" fill="#333"/></g>
+ ${uweReal()?`<g transform="translate(${k==="idle"?168:k==="ko_drunk"?232:x-32} 165)">${UWEART}</g>`:''}
+ ${k==='gabi'?`<g transform="translate(${x+58} 165)">${GABIART}</g>`:''}
+ ${k==='ko_drunk'?`<g transform="translate(130 158) rotate(80)"><rect width="4" height="12" rx="1.5" fill="#2f9a5c"/></g>`:''}
+ <g transform="${k==="idle"?"translate(110 118) rotate(-90) scale(.85)":k==="ko_drunk"?"translate(185 151) rotate(-90) scale(.85)":`translate(${x} 165)`}"><g class="${k.startsWith('ko')||k==='idle'?'':'bob'}">
+  ${extra}
+  <rect x="-9" y="-22" width="7" height="22" rx="2" fill="#3b3b4a"/><rect x="2" y="-22" width="7" height="22" rx="2" fill="#3b3b4a"/>
+  ${bodySvg()}${scarfSvg()}
+  ${S.face&&S.img?faceSvg('fc',S.fc):`<circle cy="-62" r="10" fill="#e8b98f"/>${eyes}
+  <path d="M-9 -60Q0 -44 9 -60Q0 -56 -9 -60Z" fill="#a7a29b"/>
+  ${wearOf('hat').id==='krone'?hatSvg(0,-70,20,22,.9):`<path d="M-11 -64Q0 -82 11 -64Z" fill="${wearOf('hat').col}"/><circle cy="-77" r="3" fill="${wearOf('hat').col}"/>`}`}
+  <rect x="11" y="-42" width="16" height="20" rx="3" fill="#f2f2f2" stroke="#aaa"/>${necks}
+  ${S.pet==='taube'?`<g transform="translate(-9 -53)">${ART.taube}</g>`:''}${shame}
+ </g></g>${rest?`<text class="zz" x="${k==="idle"?24:94}" y="${k==="idle"?104:137}" font-family="Permanent Marker" font-size="14" fill="${day?'#2a1d14':'#fff'}">Zzz</text>`:''}
+ ${S.pet&&S.pet!=='taube'&&k!=='gabi'?`<g transform="translate(${k==="idle"?230:k==="ko_drunk"?292:x+({rex:46,leo:52}[S.pet]||40)} 165) scale(${S.pet==='leo'?1.6:1.4})">${ART[S.pet]}</g>`:''}
+ </svg>`;
+}
+function bar(st,en){return `<div class="bar"><i data-s="${st}" data-e="${en}"></i></div><span class="left" data-e="${en}"></span>`}
+function act(a,v,b,s,dis,own){return `<button class="act${own?' own':''}" data-a="${a}" data-v="${v}"${dis?' disabled':''}><b>${b}</b><span>${s}</span></button>`}
+function render(){
+ const busy=koOn(),now=Date.now(),[,rn]=rank(),nx=RANKS.find(r=>r[0]>S.total);
+ $('#rank').textContent=`${S.name} · ${rn}`+(nx?` · noch ${nx[0]-S.total} Flaschen bis „${nx[1]}“`:'');
+ $('#money').innerHTML=`${eur(S.money)} <small>Kasse</small>`;
+ $('#bagp').innerHTML=`${S.bottles}/${cap()} <small>Flaschen</small>`;
+ $('#invp').innerHTML=`${invCount()}/${invCap()} <small>Taschen</small>`;
+ const iv=Object.keys(S.inv||{});
+ $('#inv').innerHTML=iv.length?iv.map(id=>{const f=invDef(id),c=S.inv[id];let btns;
+  if(id==='handy')btns=`<button class="btn" data-a="use" data-v="handy" data-h="hehler">Hehler · 40 €</button><button class="btn ghost" data-a="use" data-v="handy" data-h="fund">Fundbüro · 8 €</button>`;
+  else{btns=(id==='bier'&&uweReal()?'<button class="btn" data-a="beer">Uwe geben</button>':'')+(f.h||f.dd||f.p||f.cash?`<button class="btn" data-a="use" data-v="${id}" data-h="use">${f.cash?'Einlösen':f.p&&!f.h&&!f.dd?'Trinken':f.dd&&!f.h?'Trinken':'Essen'}</button>`:'')+`<button class="btn ghost" data-a="use" data-v="${id}" data-h="sell">${f.sell?'Verkaufen · '+eur(f.sell):'Wegwerfen'}</button>`}
+  return `<div class="row ir"><div class="t"><b>${f.name}${c>1?` ×${c}`:''}</b><p>${f.d}</p></div><div class="flex" style="margin:0">${btns}</div></div>`}).join(''):'<p style="margin:0">Leer. Kauf was zu essen oder geh sammeln, unterwegs findet man so einiges.</p>';
+ $('#scene').innerHTML=scene();
+ $('#job').classList.toggle('ko',koOn());
+ const today_=S.st.day===today()?S.st.today:0,fs=x=>x.toLocaleString('de-DE');
+ const kmTxt=km().toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
+ const stl=streakOn()?`Durchhalte-Serie: ${S.streak.n} ${S.streak.n===1?'Tag':'Tage'} (+${Math.round(streakB()*100)} % Flaschen)`+(S.streak.last!==today()?` · heute noch ${fs(Math.max(0,STREAK-today_))} Schritte, sonst ist sie weg`:''):`Durchhalte-Serie: ab ${fs(STREAK)} Schritten am Tag`+(today_<STREAK?` · heute noch ${fs(STREAK-today_)}`:'');
+ const sniff=walking()&&S.st.next>0&&S.st.next<=20?`<p class="sniff" style="margin:6px 0 0">${SNIFF[Math.floor(S.st.total/137)%SNIFF.length]}</p>`:'';
+ const stepsLine=`${sniff}<p class="note" style="margin:6px 0 0">Heute ${fs(today_)} Schritte · insgesamt ${kmTxt} km · ca. ${fs(Math.round(100/(1.05*findM())))} Schritte pro Flasche<br>${stl}</p>${window.PfandNative?'<div class="flex"><button class="btn ghost" data-a="sync">Schritte aktualisieren</button></div>':''}`;
+ const q=quest();$('#quest').innerHTML=`<h3>Achims Auftrag des Tages</h3><p style="margin:0">${QK[q.k].t(q.goal)}</p>`+(q.done?`<p class="note" style="margin:6px 0 0"><b>Erledigt!</b> Morgen hat Achim was Neues.</p>`:`<div class="bar"><i style="width:${q.prog/q.goal*100}%"></i></div><span class="left">${fs(q.prog)} von ${fs(q.goal)} · Belohnung ${eur(q.rew)}</span>`);
+ $('#job').innerHTML=koOn()?`<h3>${busyMsg()}</h3>${bar(S.ko.start,S.ko.until)}<p class="note" style="margin:6px 0 0">${S.ko.kind==='gabi'?'Gerade zählt nur jeder zweite Schritt.':'Gerade zählen keine Schritte.'}</p>`:walking()?`<h3>${S.name} ist unterwegs.</h3>${stepsLine}`:`<h3>${S.name} pennt auf der Bank.</h3><span class="left">Lauf los! Jeder Schritt mit dem Handy zählt.</span>${stepsLine}`;
+ $('#bagbar').style.width=Math.min(100,S.bottles/cap()*100)+'%';$('#bagtxt').textContent=`${S.bottles}/${cap()}`;
+ const tc=$('#test');tc.hidden=!!window.PfandNative;if(!tc.hidden)tc.innerHTML=`<b>Testmodus</b><p class="note" style="margin:2px 0 8px">Im Browser gibt es keinen Schrittzähler. Hier kannst du Schritte vortäuschen.</p><div class="flex" style="margin:0">${[100,1000,5000].map(n=>`<button class="btn ghost" data-a="steps" data-v="${n}">+${fs(n)} Schritte</button>`).join('')}</div>`;
+ $('#deposit').innerHTML=act('deposit',0,S.bottles?`${S.bottles} Flaschen abgeben`:'Tüte ist leer',S.bottles?`sofort · bringt ${eur(r2(S.bottles*pfand()))}`:'Erst laufen gehen',busy||!S.bottles);
+ const nd=needs(),bf=Math.round(buff()*100),dmb=dumb();
+ $('#hub').style.width=nd.h+'%';$('#hut').textContent=Math.round(nd.h)+' %';
+ $('#dub').style.width=nd.d+'%';$('#dut').textContent=Math.round(nd.d)+' %';
+ $('#pgb').style.width=Math.min(100,nd.p/2*100)+'%';$('#pgt').textContent=nd.p.toFixed(1).replace('.',',')+' ‰';
+ $('#buff').textContent=[bf?`Bonus durch Essen und Trinken: +${bf} %`:'Hungrig und durstig: kein Bonus',tipsy()&&!dmb?'angeheitert, läuft aber noch geradeaus':'',dmb?`besoffen: läuft Schlangenlinien, −${Math.round(dmb*100)} % Flaschen, verzählt sich`:'',sick()?'Ihm ist schlecht: −30 % Flaschen':''].filter(Boolean).join(' · ');
+ const wcd=(S.waterAt||0)+WATERCD-now;
+ $('#food').innerHTML=act('water',0,'Leitungswasser vom Brunnen',wcd>0?`wieder in ${dur(wcd/1000)}`:'sofort · gratis · +60 Trinken · 1× pro Stunde',busy||wcd>0)+FOOD.filter(f=>!f.k).map(f=>act('eat',f.id,f.name,`${eur(f.price)} · ${f.d}`,S.money<f.price||invCount()>=invCap())).join('');
+ const room=10-(S.debt||0);
+ $('#kfood').innerHTML=FOOD.filter(f=>f.k).map(f=>act('eat',f.id,f.name,`${eur(f.price)} · ${f.d}`+(S.money<f.price?' · anschreiben':''),S.money+room<f.price||invCount()>=invCap())).join('');
+ const pd=S.paper&&S.paper.day===today();
+ $('#paper').innerHTML=pd?`<b>${S.paper.h}</b><p class="note" style="margin:6px 0 0">${PAPER.find(P=>P.k===S.paper.k).b}${Date.now()<S.paper.until?'':' (abgelaufen)'}. Morgen gibt's eine neue.</p>${Date.now()<S.paper.until?bar(S.paper.start,S.paper.until):''}`:`<p style="margin:0 0 10px">Einmal am Tag, mit Tagestipp und Bonus für 4 Stunden.</p><button class="btn" data-a="paper"${S.money+room<.8?' disabled':''}>Zeitung kaufen · ${eur(.8)}</button>`;
+ $('#debt').innerHTML=S.debt>0?`<p style="margin:0"><b>Offen: ${eur(S.debt)}</b> von 10,00 €</p><p class="note" style="margin:6px 0 0">Achim holt sich sein Geld automatisch, sobald du wieder was in der Kasse hast. Rubbellose gibt's nicht auf Pump.</p>`:`<p style="margin:0">Kein Deckel offen. Bei Achim kannst du Getränke und Zeitung bis 10 € anschreiben lassen.</p>`;
+ const ban=now<(S.gabiBan||0),gcd=now<(S.gabiCd||0);
+ $('#gabi').innerHTML=act('gabi',0,'Flaschen-Gabi überfallen',ban?`${S.name} traut sich noch nicht. Noch ${dur((S.gabiBan-now)/1000)}`:gcd?`Gabi ist noch auf der Hut. Noch ${dur((S.gabiCd-now)/1000)}`:'sofort · Ihre Tüte ist voll. Riskant. Danach 2 Std. Pause.',busy||ban||gcd);
+ const tr=S.train&&SK.find(s=>s.id===S.train.id);
+ $('#trainjob').innerHTML=tr?`<h3>${tr.who}: ${tr.name}</h3>${bar(S.train.start,S.train.end)}`:`<h3>Gerade keine Weiterbildung.</h3><span class="left">Such dir unten einen Lehrer aus.</span>`;
+ $('#skills').innerHTML=SK.map(s=>{const l=lv(s.id),mx=l>=10;return `<div class="row"><div class="t"><b>${s.name}</b><p>bei ${s.who} · ${s.d}</p><p>${mx?'Ausgelernt':`Nächste Stufe: ${eur(skCost(s))} · ${dur(skTime(s))}`}</p></div><div style="text-align:right"><div class="lvl">Stufe ${l}</div><button class="btn" data-a="train" data-v="${s.id}"${S.train||mx||S.money<skCost(s)?' disabled':''}>Lernen</button></div></div>`}).join('');
+ $('#pets').innerHTML=PETS.filter(p=>!p.secret||S.leo).map(p=>act('pet',p.id,p.name+(S.pet===p.id?' (deins)':''),`${p.secret?'Nur für dich · kostenlos':S.keep===p.id?'gehört dir · kostenlos zurückholen':eur(p.price)} · ${p.d}`,S.pet!==p.id&&S.keep!==p.id&&S.money<p.price,S.pet===p.id)).join('');
+ $('#items').innerHTML=ITEMS.map(i=>act('item',i.id,i.name+(S.items[i.id]?' (gekauft)':''),`${eur(i.price)} · ${i.d}`,!S.items[i.id]&&S.money<i.price,S.items[i.id])).join('');
+ $('#lose').innerHTML=LOSE.map(L=>`<button class="act los" style="background:${L.col}" data-a="los" data-v="${L.id}"${S.money<L.price||(S.los&&!S.los.done)?' disabled':''}><b>${L.name} · ${eur(L.price)}</b><span style="color:#fff;opacity:.85">${L.d}</span></button>`).join('');
+ $('#bets').innerHTML=BETS.map(b=>`<button class="btn" data-a="dice" data-v="${b}"${S.money<b?' disabled':''}>${eur(b)}</button>`).join('');
+ $('#pn').textContent=S.name;
+ const tf=t=>new Date(t).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'});
+ $('#log').innerHTML=S.log.length?S.log.map(e=>`<p><time>${tf(e.at)}</time>${e.t}</p>`).join(''):'<p>Noch nichts passiert.</p>';
+ if(document.activeElement!==$('#nm'))$('#nm').value=S.name;
+ avatar($('#hav'));avatar($('#pav'));
+ const ue=$('#uwe');ue.hidden=!uweReal();if(uweReal()){const nb=S.uwe.beers,sing=nb>=4;ue.innerHTML=`<h3>${sing?'Uwe ist auch dabei (und singt)':'Uwe ist auch dabei'}</h3><span class="note">Solange Uwe dabei ist: +${sing?30:50} % Flaschen beim Laufen, keiner klaut die Tüte, bessere Chancen bei Gabi. Also: noch ein paar Meter mehr!${nb?` Uwe hatte schon ${nb} ${nb===1?'Bier':'Biere'}.`:''}</span>${bar(S.uwe.start,S.uwe.until)}<div class="flex"><button class="btn" data-a="beer"${(S.inv||{}).bier?'':' disabled'}>${!(S.inv||{}).bier?'Kein Dosenbier in den Taschen – ab zum Kiosk':nb===5?'Noch ein Bier? Uwe guckt schon so glasig':`Dosenbier geben (${S.inv.bier} dabei) · +30 Min.`}</button></div>`}
+ $('#ppet').innerHTML=pet()?`<svg viewBox="-30 -46 60 50" width="96" height="80" aria-hidden="true">${ART[S.pet]}</svg><div class="note">mit ${pet().name}</div>`:'';
+ $('#pname').textContent=S.name;$('#prank').textContent=rn;
+ $('#face').checked=!!S.face;$('#noimg').style.display=S.img?'':'none';$('#fitb').style.display=S.img?'':'none';
+ const best=SK.slice().sort((a,b)=>lv(b.id)-lv(a.id))[0],lsum=SK.reduce((a,s)=>a+lv(s.id),0);
+ const st=[['Schritte gelaufen',S.st.total.toLocaleString('de-DE')],['Strecke',km().toLocaleString('de-DE',{maximumFractionDigits:1})+' km'],['Längste Serie',`${Math.max(S.streak.best||0,S.streak.n||0)} Tage`],['Erfolge',`${ACH.filter(a=>S.ach[a[0]]).length} von ${ACH.length}`],['Flaschen gesammelt',S.total.toLocaleString('de-DE')],['Geld verdient',eur(S.earned)],['In der Kasse',eur(S.money)],['Auf der Straße seit',new Date(S.born).toLocaleDateString('de-DE')],['Haustier',pet()?pet().name:'keins'],['Plunder',`${Object.keys(S.items).length} von ${ITEMS.length}`],['Weiterbildungen',`${lsum} Stufen`],['Lieblingslehrer',lv(best.id)?best.who:'noch keiner']];
+ let B=[];try{B=JSON.parse(localStorage.getItem(KEY+'-bak')||'[]')}catch(e){}
+ $('#baks').innerHTML=B.length?B.map((x,i)=>`<div class="row"><div class="t"><b>${new Date(x.at).toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</b><p>${eur(x.d.money||0)} · ${(x.d.total||0).toLocaleString('de-DE')} Flaschen gesamt</p></div><button class="btn ghost" data-a="restore" data-v="${i}">Zurückholen</button></div>`).join(''):'<p style="margin:0">Noch keine Sicherung.</p>';
+ const slots={hat:'Mütze',jacket:'Jacke',scarf:'Schal'};
+ $('#wear').innerHTML=WEAR.filter(w=>w.price||w.id!=='none'||S.wear.scarf!=='none').map(w=>{const own=!!S.owned[w.id],on=S.wear[w.slot]===w.id;return act('wear',w.id,`${slots[w.slot]}: ${w.name}`,on?'trägst du gerade':own?'gehört dir · anziehen':eur(w.price),!own&&S.money<w.price,on)}).join('');
+ if(!$('#notif').contains(document.activeElement))$('#notif').innerHTML=NOTIF.map(([id,n,d])=>`<label class="tgl" style="margin-top:4px"><input type="checkbox" data-n="${id}"${S.notif[id]?' checked':''}><span><b>${n}</b><br><span class="note">${d}</span></span></label>`).join('')+(window.PfandNative?`<label class="tgl" style="margin-top:10px"><input type="checkbox" data-n="bg"${S.notif.bg?' checked':''}><span><b>Im Hintergrund mitzählen</b><br><span class="note">Zählt Schritte, auch wenn die App zu ist. Nötig für „Tüte voll“ und „Uwe ist da“. Zeigt dafür eine stille Dauer-Meldung.</span></span></label><div class="flex"><button class="btn ghost" data-a="battery">Akku-Sparen für Pfandkönig ausschalten</button></div><p class="note" style="margin:4px 0 0">Wenn Meldungen ausbleiben: Viele Handys (vor allem Samsung und Xiaomi) legen Apps sonst schlafen.</p>`:'<p class="note" style="margin:8px 0 0">Gilt erst in der App auf dem Handy.</p>');
+ const nA=ACH.filter(a=>S.ach[a[0]]).length;
+ $('#achs').innerHTML=`<p class="note" style="margin-top:0">${nA} von ${ACH.length} geschafft</p>`+ACH.map(([id,n,d])=>`<div class="ach${S.ach[id]?'':' no'}"><i>${S.ach[id]?'✓':'?'}</i><div><b>${n}</b><p>${d}</p></div></div>`).join('');
+ $('#album').innerHTML=FIND.map(f=>S.found[f.id]?`<div class="got">${f.name}<small>${S.found[f.id]}× gefunden</small></div>`:`<div>???<small>${['häufig','selten','sehr selten'][f.r]}</small></div>`).join('');
+ $('#pstats').innerHTML=st.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
+ $('#setup').classList.toggle('on',!S.setup);
+ if(!S.setup){avatar($('#sav'));if(!S.img)$('#sav').textContent=($('#snm').value.trim()[0]||'?').toUpperCase()}
+ timers();
+}
+function timers(){const now=Date.now();document.querySelectorAll('.bar i[data-e]').forEach(el=>{const s=+el.dataset.s,e=+el.dataset.e;el.style.width=Math.min(100,(now-s)/(e-s)*100)+'%'});document.querySelectorAll('.left[data-e]').forEach(el=>el.textContent='noch '+dur((+el.dataset.e-now)/1000))}
+let animShown=false;
+function tick(){let ch=false;const an=Date.now()<anim.until;if(an!==animShown){animShown=an;ch=true}if(S.train&&Date.now()>=S.train.end){finishTrain();ch=true}if(S.ko&&!koOn()){const kd=S.ko.kind;S.ko=null;let t;if(kd==='gabi')t=SHAME[Math.floor(Math.random()*SHAME.length)].replaceAll('%n',S.name);else{const nn=needs();nn.p=Math.min(nn.p,.5);setNeeds(nn);t=`${S.name} wacht mit Kater auf. Ein Schuh fehlt.`}addLog(t);toast(t);ch=true}if(S.uwe&&!uweReal()){S.uwe=null;const t='Uwe muss los. Uwe kommt wieder. Vielleicht.';addLog(t);toast(t);ch=true}if(ch){save();render()}else{timers();if(++tc%15===0)render()}}
+let tc=0;
+let resetArm=0;
+document.addEventListener('click',e=>{
+ const pk=e.target.closest('[data-pick]');if(pk){const f=$('#'+pk.dataset.pick);f.value='';try{f.showPicker?f.showPicker():f.click()}catch(err){f.click()}return}
+ const t=e.target.closest('[data-tab]');
+ if(t){tab=t.dataset.tab;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===t));document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+tab));window.scrollTo(0,0);if(tab==='kiosk')renderLos();return}
+ if(e.target.closest('#ver')){const now=Date.now();verTaps=verTaps.filter(x=>now-x<3000);verTaps.push(now);if(verTaps.length>=5){verTaps=[];$('#cin').value='';$('#cheat').classList.add('on');$('#cin').focus()}return}
+ if(e.target.closest('#toast')){$('#toast').classList.remove('on');return}
+ const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;
+ if(a==='steps')walkSteps(+v);
+ else if(a==='deposit')deposit();
+ else if(a==='water')water();
+ else if(a==='gabi')gabi();
+ else if(a==='eat')buyFood(v);
+ else if(a==='use')useItem(v,b.dataset.h);
+ else if(a==='los')buyLos(v);
+ else if(a==='losall')settleLos();
+ else if(a==='train')startTrain(v);
+ else if(a==='item')buyItem(v);
+ else if(a==='pet')buyPet(v);
+ else if(a==='wear')buyWear(v);
+ else if(a==='battery'){if(window.PfandNative&&PfandNative.battery)PfandNative.battery()}
+ else if(a==='sync'){if(window.PfandNative&&PfandNative.sync)PfandNative.sync();toast('Schritte werden aktualisiert …')}
+ else if(a==='dice')dice(+v);
+ else if(a==='setupdone'){const n=$('#snm').value.trim().slice(0,20);if(!n){$('#snm').focus();return toast('Gib deinem Penner einen Namen.')}S.name=n;S.face=$('#sface').checked;S.setup=true;S.born=S.born||Date.now();addLog(`${n} wacht auf einer Parkbank auf. Zeit, Flaschen zu sammeln.`);forceSave();render();window.scrollTo(0,0);toast(`Willkommen auf der Straße, ${n}!`)}
+ else if(a==='cropok'){if(cr){const cb=cr.cb,d=cutFace();closeCrop();cb(d)}}
+ else if(a==='fit'){if(S.img)openFit()}
+ else if(a==='fitreset'){S.fc=fresh().fc;openFit()}
+ else if(a==='fitok'){fitInput();$('#fit').classList.remove('on');save();render();toast('Gesicht gespeichert.')}
+ else if(a==='cropno')closeCrop();
+ else if(a==='beer'){if(!uweReal())return;if(!invTake('bier'))return toast('Kein Dosenbier in deinen Taschen. Ab zum Kiosk!');S.uwe.beers++;S.cnt.beer=(S.cnt.beer||0)+1;const nb=S.uwe.beers;let t;
+ if(nb>=6){S.uwe=null;t='Uwe hat das sechste Bier auf ex getrunken und schläft auf der Bank ein. Uwe ist raus. Uwe kommt wieder. Vielleicht.'}
+ else{S.uwe.until+=1800e3;t=nb===4?'Uwe nimmt das Bier. Uwe singt jetzt. Laut. „Ein Bett im Kornfeld“, aber mit falschem Text. Er bleibt noch eine halbe Stunde, sucht aber nicht mehr so gründlich.':nb===5?'Uwe nimmt das Bier und umarmt eine Laterne. Uwe bleibt noch eine halbe Stunde.':'Uwe nimmt das Bier. Uwe bleibt noch eine halbe Stunde.'}
+ addLog(t);toast(t);save();render()}
+ else if(a==='noimg'){S.img=null;save();render();toast('Bild entfernt.')}
+ else if(a==='rename'){const n=$('#nm').value.trim().slice(0,20);if(n){addLog(`${S.name} heißt jetzt ${n}.`);S.name=n;save();render();toast('Name gespeichert.')}}
+ else if(a==='export'){const c=btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('#code').value=c;try{navigator.clipboard.writeText(c).then(()=>toast('Code kopiert.'),()=>toast('Code steht im Feld, bitte selbst kopieren.'))}catch(err){toast('Code steht im Feld, bitte selbst kopieren.')}}
+ else if(a==='paper')buyPaper();
+ else if(a==='cclose')$('#cheat').classList.remove('on');
+ else if(a==='cgo'){const f=CHEATS[hs($('#cin').value)];if(!f){toast('Nix passiert. Falscher Code.');return}const t=f();$('#cheat').classList.remove('on');save();tick();render();if(t)toast(t)}
+ else if(a==='restore'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Sicher? Nochmal tippen';setTimeout(()=>{b.dataset.armed='';b.textContent='Zurückholen'},4000);return}let B=[];try{B=JSON.parse(localStorage.getItem(KEY+'-bak')||'[]')}catch(e){}const x=B[+v];if(!x)return;const o=stored();S=norm(x.d);S.rev=((o&&o.rev)||0);forceSave();render();toast('Sicherung zurückgeholt.')}
+ else if(a==='popok')closePop();
+ else if(a==='simport'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#scode').value.trim()))));if(typeof o.money!=='number')throw 0;S=norm(o);S.setup=true;forceSave();render();toast(`Willkommen zurück, ${S.name}!`)}catch(err){toast('Der Code passt nicht.')}}
+ else if(a==='import'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim()))));if(typeof o.money!=='number')throw 0;S=norm(o);forceSave();render();toast('Spielstand geladen.')}catch(err){toast('Der Code passt nicht.')}}
+ else if(a==='reset'){if(Date.now()-resetArm>4000){resetArm=Date.now();b.textContent='Wirklich? Nochmal tippen';setTimeout(()=>b.textContent='Neu anfangen',4000)}else{S=fresh();forceSave();render();b.textContent='Neu anfangen';resetArm=0;toast('Neues Spiel gestartet.')}}
+});
+$('#cz').addEventListener('input',drawCrop);
+{const cc=$('#cc'),dist=()=>{const [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
+ cc.addEventListener('pointerdown',e=>{cc.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2)pd=dist()});
+ cc.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p||!cr)return;if(pts.size===1){const k=400/cc.clientWidth;cr.ox+=(e.clientX-p.x)*k;cr.oy+=(e.clientY-p.y)*k;p.x=e.clientX;p.y=e.clientY;drawCrop()}else{p.x=e.clientX;p.y=e.clientY;const nd=dist();zoomBy(nd/pd);pd=nd}});
+ const up=e=>{pts.delete(e.pointerId);pd=pts.size===2?dist():0};cc.addEventListener('pointerup',up);cc.addEventListener('pointercancel',up);
+ cc.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY<0?1.08:1/1.08)},{passive:false});}
+['f1','f1c'].forEach(id=>$('#'+id).addEventListener('change',e=>pickImg(e.target.files[0],d=>{S.img=d;S.fc=fresh().fc;avatar($('#sav'));save();openFit()})));
+['f2','f2c'].forEach(id=>$('#'+id).addEventListener('change',e=>pickImg(e.target.files[0],d=>{S.img=d;S.fc=fresh().fc;save();render();openFit()})));
+['fs','fy','fx','fh'].forEach(id=>$('#'+id).addEventListener('input',fitInput));
+$('#face').addEventListener('change',e=>{S.face=e.target.checked;save();render()});
+$('#notif').addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.n;if(!id)return;S.notif[id]=e.target.checked;save();toast(`${id==="bg"?"Im Hintergrund mitzählen":NOTIF.find(x=>x[0]===id)[1]}: ${e.target.checked?'an':'aus'}.`)});
+$('#snm').addEventListener('input',()=>{if(!S.img)$('#sav').textContent=($('#snm').value.trim()[0]||'?').toUpperCase()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(sync())render();tick()}});
+window.addEventListener('focus',()=>{if(sync())render()});
+window.addEventListener('storage',e=>{if(e.key===KEY&&sync())render()});
+$('#ver').textContent=VERSION;$('#pver').textContent=`Pfandkönig ${VERSION} · Stand ${BUILD}`;
+load();tick();render();setInterval(tick,1000);
+}
+</script>
+</body>
+</html>
