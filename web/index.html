@@ -863,7 +863,11 @@ document.addEventListener('click',e=>{
  else if(a==='export'){const c=btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('#code').value=c;try{navigator.clipboard.writeText(c).then(()=>toast('Code kopiert.'),()=>toast('Code steht im Feld, bitte selbst kopieren.'))}catch(err){toast('Code steht im Feld, bitte selbst kopieren.')}}
  else if(a==='paper')buyPaper();
  else if(a==='cclose')$('#cheat').classList.remove('on');
- else if(a==='cgo'){const f=CHEATS[hs($('#cin').value)];if(!f){toast('Nix passiert. Falscher Code.');return}const t=f();$('#cheat').classList.remove('on');save();tick();render();if(t)toast(t)}
+ else if(a==='cgo'){const UK=KEY+'-undo',h=hs($('#cin').value);
+  // RÜCKGÄNGIG: Spielstand von vor dem letzten Code zurückholen
+  if(h===3307092491){let o=null;try{o=JSON.parse(localStorage.getItem(UK))}catch(e){}$('#cheat').classList.remove('on');if(!o){toast('Da gibt es nichts rückgängig zu machen.');return}
+   const rev=S.rev||0;S=norm(o);S.rev=rev;localStorage.removeItem(UK);save();tick();render();toast('Letzter Code rückgängig gemacht. Alles wie vorher.');return}
+  const f=CHEATS[h];if(!f){toast('Nix passiert. Falscher Code.');return}try{localStorage.setItem(UK,JSON.stringify(S))}catch(e){}const t=f();$('#cheat').classList.remove('on');save();tick();render();if(t)toast(t)}
  else if(a==='restore'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Sicher? Nochmal tippen';setTimeout(()=>{b.dataset.armed='';b.textContent='Zurückholen'},4000);return}let B=[];try{B=JSON.parse(localStorage.getItem(KEY+'-bak')||'[]')}catch(e){}const x=B[+v];if(!x)return;const o=stored();S=norm(x.d);S.rev=((o&&o.rev)||0);forceSave();render();toast('Sicherung zurückgeholt.')}
  else if(a==='popok')closePop();
  else if(a==='simport'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#scode').value.trim()))));if(typeof o.money!=='number')throw 0;S=norm(o);S.setup=true;forceSave();render();toast(`Willkommen zurück, ${S.name}!`)}catch(err){toast('Der Code passt nicht.')}}
