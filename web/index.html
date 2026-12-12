@@ -143,7 +143,7 @@ textarea{min-height:90px;font-size:13px}
   </section>
   <section class="tab" id="t-learn">
     <h2>Weiterbildung</h2>
-    <p class="note">Die Kollegen von der Straße bringen deinem Penner was bei. Läuft nebenbei, auch wenn er gerade unterwegs ist.</p>
+    <p class="note">Die Kollegen von der Straße bringen deinem Penner was bei. Während eines Kurses sammelt er keine Flaschen, die Schritte zählen aber für Serie, Kilometer und Aufträge.</p>
     <div class="card job" id="trainjob"></div>
     <div class="card" id="skills"></div>
   </section>
@@ -167,7 +167,7 @@ textarea{min-height:90px;font-size:13px}
     <p class="note">Drei gleiche Beträge gewinnen. Wie im echten Leben gewinnt meistens der Kiosk.</p>
     <div class="grid" id="lose"></div>
     <div class="card" id="loscard" hidden></div>
-    <h2 style="font-size:20px">Getränke</h2>
+    <h2 style="font-size:20px">Für die Nacht</h2><p class="note">Wer länger als 5 Stunden nicht nach seiner Tüte guckt, wird beklaut. Ein Haustier passt eine Weile mit auf.</p><div class="grid" id="klock"></div><h2 style="font-size:20px">Getränke</h2>
     <div class="grid" id="kfood"></div>
     <h2 style="font-size:20px">Tageszeitung</h2>
     <div class="card" id="paper"></div>
@@ -263,7 +263,7 @@ textarea{min-height:90px;font-size:13px}
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='pfandkoenig-v1',VERSION='V2.0',BUILD='11.12.2026';
+const KEY='pfandkoenig-v1',VERSION='V2.1',BUILD='12.12.2026';
 const SK=[
  {id:'prof',who:'Professor Promille',name:'Flaschen-Erkennung im Dunkeln',cost:1,time:120,d:'+10 % mehr Flaschen pro Stufe'},
  {id:'rudi',who:'Rolli-Rudi',name:'Einkaufswagen-Fahrkunde',cost:1.5,time:180,d:'+10 Platz in der Tüte pro Stufe'},
@@ -290,7 +290,7 @@ const ITEMS=[
  {id:'boller',name:'Bollerwagen',price:500,cap:150,d:'+150 Platz in der Tüte'}];
 const RANKS=[[0,'Frischling'],[50,'Tonnentaucher'],[250,'Pfandpraktikant'],[1000,'Flaschenflüsterer'],[5000,'Pfandbaron'],[20000,'Pfandkönig']];
 const BETS=[.5,1,2,5,10];
-const PACK=100,DAYMAX=40000,WATERCD=3600e3,GABICD=2*3600e3;
+const PACK=100,DAYMAX=40000,WATERCD=3*3600e3,GABICD=2*3600e3;
 let S,tab='street',anim={k:null,until:0};
 const fresh=()=>({v:2,seed:Math.floor(Math.random()*4294967296),st:{total:0,day:'',today:0,pend:0,walk:0,half:0},waterAt:0,gabiCd:0,hu:60,du:60,pg:0,nt:Date.now(),sick:0,ko:null,gabiBan:0,img:null,fc:{s:1,x:0,y:0,hat:true},face:true,setup:false,born:Date.now(),name:'Günther',money:0,bottles:0,total:0,earned:0,skills:{},items:{},pet:null,train:null,log:[],streak:{n:0,last:''},kmDone:0,cnt:{},found:{},ach:{},quest:null,sess:null,fullWarn:0,wear:{hat:'rot',jacket:'braun',scarf:'none'},owned:{rot:1,braun:1,none:1},notif:{full:true,uwe:true,train:true,ko:true,gabi:true,streak:true,quest:true,bg:true}});
 const lv=id=>S.skills[id]||0;
@@ -461,7 +461,7 @@ function sync(){const o=stored();if(o&&(o.rev||0)>(S.rev||0)){S=norm(o);return t
 const forceSave=()=>{const o=stored();S.rev=(o&&o.rev)||0;save()};
 function backup(){try{const B=JSON.parse(localStorage.getItem(KEY+'-bak')||'[]');if(B.length&&Date.now()-B[0].at<600e3)return;B.unshift({at:Date.now(),d:S});localStorage.setItem(KEY+'-bak',JSON.stringify(B.slice(0,5)))}catch(e){}}
 const save=()=>{if(sync()){render();return}payDebt();checkAch();S.rev=(S.rev||0)+1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}backup();pushApp()};
-const BIG=[[/Uwe ist raus/,'Uwe pennt'],[/Uwe singt jetzt/,'Uwe singt'],[/Erfolg freigeschaltet/,'Erfolg!'],[/Achims Auftrag erledigt/,'Auftrag erledigt!'],[/Durchhalte-Serie/,'Durchhalte-Serie!'],[/Meilenstein/,'Meilenstein!'],[/Tüte ist voll/,'Tüte voll!'],[/Krasser Fund/,'Krasser Fund!'],[/gekidnappt/,'Oh nein …'],[/Gabi hat dich gefickt/,'Mist!'],[/Überfall geglückt/,'Überfall geglückt!'],[/Ich bin Uwe/,'Uwe ist da!'],[/Uwe muss los/,'Tschüss, Uwe'],[/Uwe ist bei Gabi/,'Uwe ist weg'],[/Eimer/,'Vollrausch'],[/Kater/,'Guten Morgen …'],[/JACKPOT/,'JACKPOT!'],[/redet nicht|geduscht|auf eine Wand|Straßenseite/,'Wieder da']];
+const BIG=[[/aus deiner Tüte geklaut/,'Beklaut!'],[/Uwe ist raus/,'Uwe pennt'],[/Uwe singt jetzt/,'Uwe singt'],[/Erfolg freigeschaltet/,'Erfolg!'],[/Achims Auftrag erledigt/,'Auftrag erledigt!'],[/Durchhalte-Serie/,'Durchhalte-Serie!'],[/Meilenstein/,'Meilenstein!'],[/Tüte ist voll/,'Tüte voll!'],[/Krasser Fund/,'Krasser Fund!'],[/gekidnappt/,'Oh nein …'],[/Gabi hat dich gefickt/,'Mist!'],[/Überfall geglückt/,'Überfall geglückt!'],[/Ich bin Uwe/,'Uwe ist da!'],[/Uwe muss los/,'Tschüss, Uwe'],[/Uwe ist bei Gabi/,'Uwe ist weg'],[/Eimer/,'Vollrausch'],[/Kater/,'Guten Morgen …'],[/JACKPOT/,'JACKPOT!'],[/redet nicht|geduscht|auf eine Wand|Straßenseite/,'Wieder da']];
 const PQ=[];
 function popup(h,t){PQ.push([h,t]);if(PQ.length===1)showPop()}
 function showPop(){const [h,t]=PQ[0];$('#poph').textContent=h;$('#popt').textContent=t;$('#pop').classList.add('on')}
@@ -523,7 +523,10 @@ function ingest(batches){
  if(rep.raw)report(rep);
  return rep;
 }
+// Während einer Weiterbildung sitzt er im Kurs: Schritte zählen, Flaschen findet er keine
+const learnAt=t=>[S.train,S.lastTrain].some(x=>x&&t>=x.start&&t<x.end);
 function walk(c,t,rep){
+ if(learnAt(t)){const before=S.st.total;S.st.total+=c;rep.steps+=c;rep.learn=(rep.learn||0)+c;for(let k=Math.floor(before/1000)+1;k<=Math.floor(S.st.total/1000);k++)thousand(k,t,rep);return}
  while(c>0){
   if(!(S.st.next>0))S.st.next=Math.round(rnd(80,120)/findM(t));
   const s=Math.min(c,S.st.next),before=S.st.total;c-=s;S.st.next-=s;S.st.total+=s;rep.steps+=s;
@@ -556,6 +559,7 @@ function report(rep){
  const n=S.name,f=x=>x.toLocaleString('de-DE'),now=Date.now(),big=rep.raw>=300;let parts=[];
  if(big)parts.push(`${n} ist ${f(rep.raw)} Schritte gelaufen: +${rep.bottles} ${rep.bottles===1?'Flasche':'Flaschen'}.`);
  if(rep.ko)parts.push(`${f(rep.ko)} Schritte hat er im Vollrausch verpennt, die zählen nicht.`);
+ if(rep.learn&&!(S.train&&S.train.told)){if(S.train)S.train.told=1;parts.push(`${f(rep.learn)} Schritte war ${n} im Kurs. Wer lernt, sammelt keine Flaschen.`)}
  if(rep.half&&big)parts.push('Nach der Sache mit Gabi zählt gerade nur jeder zweite Schritt.');
  if(rep.capped)parts.push(`Mehr als ${f(DAYMAX)} Schritte am Tag zählen nicht. Hast du das Handy geschüttelt?`);
  if(rep.lost&&!S.fullWarn){S.fullWarn=1;parts.push(`Die Tüte ist voll! ${rep.lost===1?'Eine Flasche':rep.lost+' Flaschen'} musste er liegen lassen. Ab zum Automaten!`)}
@@ -652,9 +656,21 @@ function deposit(){
 function water(){
  if(koOn())return toast(busyMsg());const now=Date.now();
  if(now<(S.waterAt||0)+WATERCD)return toast(`Am Brunnen hängt der Hausmeister rum. Wieder in ${dur((S.waterAt+WATERCD-now)/1000)}.`);
- S.waterAt=now;const nn=needs();nn.d=Math.min(100,nn.d+60);setNeeds(nn);play('water',2500);
+ S.waterAt=now;const nn=needs();nn.d=Math.min(100,nn.d+40);setNeeds(nn);play('water',2500);
  toast(`${S.name} hat am Brunnen getrunken. Schmeckt nach Rohr, aber hilft.`);save();render();
 }
+// Wer lange nicht reinschaut, dem wird die Tüte geplündert. Haustier und Fahrradschloss verschieben das nur.
+const AWAY=5*3600e3,LOCK=8*3600e3,SEEN=KEY+'-seen';
+const petAway=()=>{const p=pet();return p?(p.guard?3*p.guard:.5)*3600e3:0};
+function away(last,now){
+ if(!S.setup||!(S.bottles>0))return;const from=Math.max(last,S.lockUntil||0),hrs=(now-from-AWAY-petAway())/3600e3;if(hrs<=0)return;
+ const l=Math.floor(S.bottles*Math.min(.5,.1*Math.max(1,hrs)));if(l<1)return;S.bottles-=l;
+ const p=pet(),h=Math.floor((now-last)/3600e3);
+ const t=`${S.name} war ${h} Stunden weg und hat zu lange gepennt. Jemand hat ${l===1?'eine Flasche':l+' Flaschen'} aus deiner Tüte geklaut.`+(p?` ${p.name} hat eine Weile aufgepasst, ist dann aber auch eingeschlafen.`:'')+(S.lockUntil>last?' Das Fahrradschloss hat nur bis zum Morgen gehalten.':'');
+ addLog(t);toast(t);save();render();
+}
+function seen(){if(document.hidden)return;const now=Date.now(),last=+localStorage.getItem(SEEN)||0;if(last&&now-last>60e3)away(last,now);try{localStorage.setItem(SEEN,String(now))}catch(e){}}
+function buyLock(){if(S.money<1.5)return toast('Zu wenig Geld für das Schloss.');pay(1.5,false);S.lockUntil=Date.now()+LOCK;const t='Fahrradschloss gekauft. Die Tüte ist jetzt 8 Stunden lang am Einkaufswagen angekettet.';addLog(t);toast(t);save();render()}
 function gabi(){
  if(koOn())return toast(busyMsg());const now=Date.now(),n=S.name;
  if(now<(S.gabiBan||0))return toast(`${n} traut sich gerade nicht in Gabis Nähe.`);
@@ -671,9 +687,9 @@ function startTrain(id){
  if(lv(id)>=10)return toast('Mehr kann dir da keiner beibringen.');
  const c=skCost(s);if(S.money<c)return toast(`Zu wenig Geld. ${s.who} will ${eur(c)}.`);
  S.money=r2(S.money-c);const now=Date.now();S.train={id,start:now,end:now+skTime(s)*1000*(1+dumb())/(1+buff())};
- addLog(`${S.name} lernt bei ${s.who}: „${s.name}“.`);save();render();
+ const lt=`${S.name} lernt bei ${s.who}: „${s.name}“. Bis der Kurs vorbei ist, sammelt er keine Flaschen.`;addLog(lt);toast(lt);save();render();
 }
-function finishTrain(){const s=SK.find(x=>x.id===S.train.id);S.train=null;S.skills[s.id]=lv(s.id)+1;const t=`${s.who} hat ${S.name} „${s.name}“ beigebracht. Jetzt Stufe ${lv(s.id)}.`;addLog(t);toast(t)}
+function finishTrain(){const s=SK.find(x=>x.id===S.train.id);S.lastTrain={start:S.train.start,end:S.train.end};S.train=null;S.skills[s.id]=lv(s.id)+1;const t=`${s.who} hat ${S.name} „${s.name}“ beigebracht. Jetzt Stufe ${lv(s.id)}.`;addLog(t);toast(t)}
 function buyItem(id){const i=ITEMS.find(x=>x.id===id);if(S.items[id])return;if(S.money<i.price)return toast('Zu wenig Geld.');S.money=r2(S.money-i.price);S.items[id]=1;addLog(`${S.name} hat auf dem Flohmarkt ${i.name} gekauft.`);toast(`${i.name} gekauft!`);save();render()}
 function buyPet(id){const p=PETS.find(x=>x.id===id);if(S.pet===id||(p.secret&&!S.leo))return;const price=S.keep===id?0:p.price;if(S.money<price)return toast('Zu wenig Geld.');const old=pet();S.money=r2(S.money-price);S.pet=id;if(S.keep===id)S.keep=null;
  let rel='';if(old&&old.secret)rel=`${old.name} wartet auf dem Flohmarkt, bis du ihn wieder holst. `;else if(old&&p.secret){S.keep=old.id;rel=`${old.name} passt solange zu Hause auf und kann jederzeit zurück. `}else if(old)rel=`${old.name} wurde im Park freigelassen. `;
@@ -782,8 +798,9 @@ function render(){
  $('#pgb').style.width=Math.min(100,nd.p/2*100)+'%';$('#pgt').textContent=nd.p.toFixed(1).replace('.',',')+' ‰';
  $('#buff').textContent=[bf?`Bonus durch Essen und Trinken: +${bf} %`:'Hungrig und durstig: kein Bonus',tipsy()&&!dmb?'angeheitert, läuft aber noch geradeaus':'',dmb?`besoffen: läuft Schlangenlinien, −${Math.round(dmb*100)} % Flaschen, verzählt sich`:'',sick()?'Ihm ist schlecht: −30 % Flaschen':''].filter(Boolean).join(' · ');
  const wcd=(S.waterAt||0)+WATERCD-now;
- $('#food').innerHTML=act('water',0,'Leitungswasser vom Brunnen',wcd>0?`wieder in ${dur(wcd/1000)}`:'sofort · gratis · +60 Trinken · 1× pro Stunde',busy||wcd>0)+FOOD.filter(f=>!f.k).map(f=>act('eat',f.id,f.name,`${eur(f.price)} · ${f.d}`,S.money<f.price||invCount()>=invCap())).join('');
+ $('#food').innerHTML=act('water',0,'Leitungswasser vom Brunnen',wcd>0?`wieder in ${dur(wcd/1000)}`:'sofort · gratis · +40 Trinken · alle 3 Stunden',busy||wcd>0)+FOOD.filter(f=>!f.k).map(f=>act('eat',f.id,f.name,`${eur(f.price)} · ${f.d}`,S.money<f.price||invCount()>=invCap())).join('');
  const room=10-(S.debt||0);
+ {const lu=(S.lockUntil||0)-now;$('#klock').innerHTML=act('lock',0,'Fahrradschloss',(lu>0?`hält noch ${dur(lu/1000)} · `:'')+`${eur(1.5)} · schützt die Tüte 8 Stunden lang`,S.money<1.5)}
  $('#kfood').innerHTML=FOOD.filter(f=>f.k).map(f=>act('eat',f.id,f.name,`${eur(f.price)} · ${f.d}`+(S.money<f.price?' · anschreiben':''),S.money+room<f.price||invCount()>=invCap())).join('');
  const pd=S.paper&&S.paper.day===today();
  $('#paper').innerHTML=pd?`<b>${S.paper.h}</b><p class="note" style="margin:6px 0 0">${PAPER.find(P=>P.k===S.paper.k).b}${Date.now()<S.paper.until?'':' (abgelaufen)'}. Morgen gibt's eine neue.</p>${Date.now()<S.paper.until?bar(S.paper.start,S.paper.until):''}`:`<p style="margin:0 0 10px">Einmal am Tag, mit Tagestipp und Bonus für 4 Stunden.</p><button class="btn" data-a="paper"${S.money+room<.8?' disabled':''}>Zeitung kaufen · ${eur(.8)}</button>`;
@@ -791,7 +808,7 @@ function render(){
  const ban=now<(S.gabiBan||0),gcd=now<(S.gabiCd||0);
  $('#gabi').innerHTML=act('gabi',0,'Flaschen-Gabi überfallen',ban?`${S.name} traut sich noch nicht. Noch ${dur((S.gabiBan-now)/1000)}`:gcd?`Gabi ist noch auf der Hut. Noch ${dur((S.gabiCd-now)/1000)}`:'sofort · Ihre Tüte ist voll. Riskant. Danach 2 Std. Pause.',busy||ban||gcd);
  const tr=S.train&&SK.find(s=>s.id===S.train.id);
- $('#trainjob').innerHTML=tr?`<h3>${tr.who}: ${tr.name}</h3>${bar(S.train.start,S.train.end)}`:`<h3>Gerade keine Weiterbildung.</h3><span class="left">Such dir unten einen Lehrer aus.</span>`;
+ $('#trainjob').innerHTML=tr?`<h3>${tr.who}: ${tr.name}</h3>${bar(S.train.start,S.train.end)}<span class="left">Im Kurs: sammelt gerade keine Flaschen.</span>`:`<h3>Gerade keine Weiterbildung.</h3><span class="left">Such dir unten einen Lehrer aus.</span>`;
  $('#skills').innerHTML=SK.map(s=>{const l=lv(s.id),mx=l>=10;return `<div class="row"><div class="t"><b>${s.name}</b><p>bei ${s.who} · ${s.d}</p><p>${mx?'Ausgelernt':`Nächste Stufe: ${eur(skCost(s))} · ${dur(skTime(s))}`}</p></div><div style="text-align:right"><div class="lvl">Stufe ${l}</div><button class="btn" data-a="train" data-v="${s.id}"${S.train||mx||S.money<skCost(s)?' disabled':''}>Lernen</button></div></div>`}).join('');
  $('#pets').innerHTML=PETS.filter(p=>!p.secret||S.leo).map(p=>act('pet',p.id,p.name+(S.pet===p.id?' (deins)':''),`${p.secret?'Nur für dich · kostenlos':S.keep===p.id?'gehört dir · kostenlos zurückholen':eur(p.price)} · ${p.d}`,S.pet!==p.id&&S.keep!==p.id&&S.money<p.price,S.pet===p.id)).join('');
  $('#items').innerHTML=ITEMS.map(i=>act('item',i.id,i.name+(S.items[i.id]?' (gekauft)':''),`${eur(i.price)} · ${i.d}`,!S.items[i.id]&&S.money<i.price,S.items[i.id])).join('');
@@ -823,7 +840,7 @@ function render(){
 }
 function timers(){const now=Date.now();document.querySelectorAll('.bar i[data-e]').forEach(el=>{const s=+el.dataset.s,e=+el.dataset.e;el.style.width=Math.min(100,(now-s)/(e-s)*100)+'%'});document.querySelectorAll('.left[data-e]').forEach(el=>el.textContent='noch '+dur((+el.dataset.e-now)/1000))}
 let animShown=false;
-function tick(){let ch=false;const an=Date.now()<anim.until;if(an!==animShown){animShown=an;ch=true}if(S.train&&Date.now()>=S.train.end){finishTrain();ch=true}if(S.ko&&!koOn()){const kd=S.ko.kind;S.ko=null;let t;if(kd==='gabi')t=SHAME[Math.floor(Math.random()*SHAME.length)].replaceAll('%n',S.name);else{const nn=needs();nn.p=Math.min(nn.p,.5);setNeeds(nn);t=`${S.name} wacht mit Kater auf. Ein Schuh fehlt.`}addLog(t);toast(t);ch=true}if(S.uwe&&!uweReal()){S.uwe=null;const t='Uwe muss los. Uwe kommt wieder. Vielleicht.';addLog(t);toast(t);ch=true}if(ch){save();render()}else{timers();if(++tc%15===0)render()}}
+function tick(){seen();let ch=false;const an=Date.now()<anim.until;if(an!==animShown){animShown=an;ch=true}if(S.train&&Date.now()>=S.train.end){finishTrain();ch=true}if(S.ko&&!koOn()){const kd=S.ko.kind;S.ko=null;let t;if(kd==='gabi')t=SHAME[Math.floor(Math.random()*SHAME.length)].replaceAll('%n',S.name);else{const nn=needs();nn.p=Math.min(nn.p,.5);setNeeds(nn);t=`${S.name} wacht mit Kater auf. Ein Schuh fehlt.`}addLog(t);toast(t);ch=true}if(S.uwe&&!uweReal()){S.uwe=null;const t='Uwe muss los. Uwe kommt wieder. Vielleicht.';addLog(t);toast(t);ch=true}if(ch){save();render()}else{timers();if(++tc%15===0)render()}}
 let tc=0;
 let resetArm=0;
 document.addEventListener('click',e=>{
@@ -836,6 +853,7 @@ document.addEventListener('click',e=>{
  if(a==='steps')walkSteps(+v);
  else if(a==='deposit')deposit();
  else if(a==='water')water();
+ else if(a==='lock')buyLock();
  else if(a==='gabi')gabi();
  else if(a==='eat')buyFood(v);
  else if(a==='use')useItem(v,b.dataset.h);
