@@ -48,6 +48,8 @@ main{max-width:720px;margin:0 auto;padding:0 max(4vw,14px)}
 .sb.on .sbo{stroke:var(--acc)}
 .sbl{fill:var(--acc)}
 .swarn{color:var(--red);font-weight:700}
+.updb{display:block;width:calc(100% - 2*max(4vw,14px));max-width:720px;margin:0 auto 4px;min-height:48px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:800;padding:8px 14px}
+.updb[hidden]{display:none}
 .seg{display:flex;gap:6px;margin:0 0 8px}
 .seg button{flex:1;min-height:42px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800}
 .seg button.on{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -147,6 +149,7 @@ textarea{min-height:90px;font-size:13px}
   <div class="hl"><button class="av" id="hav" data-tab="profile" aria-label="Profil öffnen"></button><div><h1>Pfandkönig <button class="ver" id="ver" style="border:0;cursor:pointer" aria-label="Version"></button></h1><div class="rank" id="rank"></div></div></div>
   <div class="stats"><div class="pill" id="money"></div><div class="pill" id="bagp"></div><button class="pill" id="invp" data-tab="inv" style="cursor:pointer;color:inherit;font:inherit;font-weight:800"></button><button class="pill" id="lbp" data-tab="top" style="cursor:pointer;color:inherit;font:inherit;font-weight:800"></button></div>
 </header>
+<button class="updb" id="upd" hidden></button>
 <main>
   <section class="tab on" id="t-street">
     <div class="scene" id="scene"></div>
@@ -239,6 +242,7 @@ textarea{min-height:90px;font-size:13px}
     <h2>Sicherungen</h2>
     <div class="card"><p class="note" style="margin-top:0">Das Spiel sichert sich automatisch alle 10 Minuten (die letzten 5 Stände). Falls mal was schiefgeht, kannst du hier zurück.</p><div id="baks"></div></div>
     <p class="note" id="pver" style="text-align:center"></p>
+    <div class="flex" style="justify-content:center"><button class="btn ghost" id="updchk">Nach Update suchen</button></div>
     <h2>Spielstand</h2>
     <div class="card">
       <p class="note" style="margin-top:0">Spielstand sichern: Code kopieren und irgendwo ablegen. Zum Laden Code einfügen.</p>
@@ -295,7 +299,7 @@ textarea{min-height:90px;font-size:13px}
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='pfandkoenig-v1',VERSION='V2.2',BUILD='14.12.2026';
+const KEY='pfandkoenig-v1',VERSION='V2.3',BUILD='14.12.2026';
 const SK=[
  {id:'prof',who:'Professor Promille',name:'Flaschen-Erkennung im Dunkeln',cost:1,time:120,d:'+10 % mehr Flaschen pro Stufe'},
  {id:'rudi',who:'Rolli-Rudi',name:'Einkaufswagen-Fahrkunde',cost:1.5,time:180,d:'+10 Platz in der Tüte pro Stufe'},
@@ -997,6 +1001,19 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(sync()
 document.addEventListener('visibilitychange',()=>{if(document.hidden)lbPush(true)});
 window.addEventListener('focus',()=>{if(sync())render()});
 window.addEventListener('storage',e=>{if(e.key===KEY&&sync())render()});
+// Update-Prüfung: holt die Online-Version am Zwischenspeicher vorbei und bietet das Neuladen an
+const UPD_URL=location.href.split(/[?#]/)[0];let updLast=0;
+async function updCheck(manual){
+ if(!manual&&Date.now()-updLast<5*60e3)return;updLast=Date.now();
+ try{const r=await fetch(UPD_URL+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const m=(await r.text()).match(/VERSION='([^']+)'/);
+  if(m&&m[1]!==VERSION){const b=$('#upd');b.textContent='Neue Version '+m[1]+' da – jetzt laden';b.dataset.v=m[1];b.hidden=false;if(manual)window.scrollTo(0,0)}
+  else if(manual)toast('Alles aktuell, du hast schon '+VERSION+'.')}
+ catch(e){if(manual)toast('Kein Netz, Update-Suche klappt gerade nicht.')}
+}
+$('#upd').addEventListener('click',async()=>{const b=$('#upd');b.textContent='Lade neue Version …';try{save()}catch(e){}try{await fetch(UPD_URL,{cache:'reload'})}catch(e){}location.replace(UPD_URL+'?v='+encodeURIComponent(b.dataset.v||''))});
+$('#updchk').addEventListener('click',()=>updCheck(true));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck()});
+setTimeout(()=>updCheck(),3000);
 $('#ver').textContent=VERSION;$('#pver').textContent=`Pfandkönig ${VERSION} · Stand ${BUILD}`;
 load();tick();render();setInterval(tick,1000);
 }
