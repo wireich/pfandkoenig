@@ -36,6 +36,30 @@ main{max-width:720px;margin:0 auto;padding:0 max(4vw,14px)}
 .bar{height:14px;border-radius:8px;background:var(--line);overflow:hidden;margin:8px 0 4px}
 .bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:8px;transition:width .9s linear}
 .left{font-size:14px;color:var(--mute);white-space:nowrap}
+.srow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.sbar{position:relative;flex:1 1 140px;height:24px;border-radius:12px;background:var(--line);overflow:hidden}
+.sbar i{position:absolute;inset:0 auto 0 0;background:light-dark(#e0a032,#c98a2a);border-radius:12px;transition:width .9s linear}
+.sbar.ok i{background:var(--acc)}
+.sbar span{position:relative;display:block;text-align:center;font-size:13px;font-weight:800;line-height:24px}
+.sbs{display:flex;align-items:flex-end;gap:2px;flex:0 0 auto}
+.sbs svg{width:14px;height:32px;display:block}
+.sbs b{font-family:"Permanent Marker";font-size:16px;margin-left:4px;color:var(--acc)}
+.sbo{fill:none;stroke:var(--mute);stroke-width:1}
+.sb.on .sbo{stroke:var(--acc)}
+.sbl{fill:var(--acc)}
+.swarn{color:var(--red);font-weight:700}
+.seg{display:flex;gap:6px;margin:0 0 8px}
+.seg button{flex:1;min-height:42px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.lbr{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line)}
+.lbr:last-child{border-bottom:0}
+.lbr.me{background:color-mix(in srgb,var(--acc) 18%,transparent);border-radius:10px}
+.lp{width:34px;font-family:"Permanent Marker";font-size:18px;color:var(--mute)}
+.lp.m1{color:#d4a017}.lp.m2{color:#9aa4ad}.lp.m3{color:#b8733b}
+.ln{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ln small{font-weight:400;color:var(--mute)}
+.lv{font-weight:800;white-space:nowrap}
+.lbgap{text-align:center;color:var(--mute);padding:2px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
 button{font:inherit;color:inherit;cursor:pointer}
 .act{min-height:56px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;justify-content:center}
@@ -121,12 +145,13 @@ textarea{min-height:90px;font-size:13px}
 <body>
 <header>
   <div class="hl"><button class="av" id="hav" data-tab="profile" aria-label="Profil öffnen"></button><div><h1>Pfandkönig <button class="ver" id="ver" style="border:0;cursor:pointer" aria-label="Version"></button></h1><div class="rank" id="rank"></div></div></div>
-  <div class="stats"><div class="pill" id="money"></div><div class="pill" id="bagp"></div><button class="pill" id="invp" data-tab="inv" style="cursor:pointer;color:inherit;font:inherit;font-weight:800"></button></div>
+  <div class="stats"><div class="pill" id="money"></div><div class="pill" id="bagp"></div><button class="pill" id="invp" data-tab="inv" style="cursor:pointer;color:inherit;font:inherit;font-weight:800"></button><button class="pill" id="lbp" data-tab="top" style="cursor:pointer;color:inherit;font:inherit;font-weight:800"></button></div>
 </header>
 <main>
   <section class="tab on" id="t-street">
     <div class="scene" id="scene"></div>
     <div class="card job" id="job"></div>
+    <div class="card job" id="serie"></div>
     <div class="card job uwe" id="uwe" hidden></div>
     <div class="card need">
       <div class="bag"><span>Tüte</span><div class="bar"><i id="bagbar"></i></div><span id="bagtxt"></span></div>
@@ -177,6 +202,13 @@ textarea{min-height:90px;font-size:13px}
   <section class="tab" id="t-log">
     <h2>Tagebuch</h2>
     <div class="card log" id="log"></div>
+  </section>
+  <section class="tab" id="t-top">
+    <h2>Bestenliste</h2>
+    <div class="seg"><button data-lbw="schritte" class="on">Schritte</button><button data-lbw="flaschen">Flaschen</button></div>
+    <div class="seg"><button data-lbz="tag" class="on">Tag</button><button data-lbz="woche">Woche</button><button data-lbz="monat">Monat</button><button data-lbz="gesamt">Gesamt</button></div>
+    <div class="card" id="lb"></div>
+    <p class="note">Die Woche geht von Montag bis Sonntag. Tag, Woche und Monat zählen ab Version V2.2.</p>
   </section>
   <section class="tab" id="t-inv">
     <h2>Deine Taschen</h2>
@@ -263,7 +295,7 @@ textarea{min-height:90px;font-size:13px}
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='pfandkoenig-v1',VERSION='V2.1',BUILD='12.12.2026';
+const KEY='pfandkoenig-v1',VERSION='V2.2',BUILD='14.12.2026';
 const SK=[
  {id:'prof',who:'Professor Promille',name:'Flaschen-Erkennung im Dunkeln',cost:1,time:120,d:'+10 % mehr Flaschen pro Stufe'},
  {id:'rudi',who:'Rolli-Rudi',name:'Einkaufswagen-Fahrkunde',cost:1.5,time:180,d:'+10 Platz in der Tüte pro Stufe'},
@@ -462,7 +494,51 @@ function norm(o){const f=fresh(),s=Object.assign(f,o);s.st=Object.assign(fresh()
 function sync(){const o=stored();if(o&&(o.rev||0)>(S.rev||0)){S=norm(o);return true}return false}
 const forceSave=()=>{const o=stored();S.rev=(o&&o.rev)||0;save()};
 function backup(){try{const B=JSON.parse(localStorage.getItem(KEY+'-bak')||'[]');if(B.length&&Date.now()-B[0].at<600e3)return;B.unshift({at:Date.now(),d:S});localStorage.setItem(KEY+'-bak',JSON.stringify(B.slice(0,5)))}catch(e){}}
-const save=()=>{if(sync()){render();return}payDebt();checkAch();S.rev=(S.rev||0)+1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}backup();pushApp()};
+const save=()=>{if(sync()){render();return}payDebt();checkAch();S.rev=(S.rev||0)+1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}backup();pushApp();lbPush()};
+// ---- Bestenliste (Supabase) ----
+// Öffentliche Werte aus Supabase → Project Settings → API. Der geheime service_role-Schlüssel kommt hier NIE rein.
+const SB_URL='https://mpaafljltgjchrkcbdkt.supabase.co',SB_KEY='sb_publishable_MU2OgM2OX_gXzQskSLx0pw_R6j-iCx0';
+const LB_DEMO=/[?&]lbdemo/.test(location.search);
+let sbP=null,lbLast=0,lbSent='',lbW='schritte',lbZ='tag',lbReq=0;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+function sbGet(){
+ if(!SB_URL||!SB_KEY)return Promise.resolve(null);if(sbP)return sbP;
+ sbP=new Promise((res,rej)=>{if(window.supabase)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=res;s.onerror=()=>rej(new Error('Supabase nicht ladbar'));document.head.appendChild(s)})
+  .then(async()=>{const c=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'pfandkoenig-sb'}});
+   const {data}=await c.auth.getSession();if(!data.session){const r=await c.auth.signInAnonymously();if(r.error)throw r.error}return c})
+  .catch(e=>{sbP=null;throw e});
+ return sbP;
+}
+// Zählt die heute gesammelten Flaschen (für Tag/Woche/Monat)
+function lbBottles(n){const d=today();if(!S.lbd||S.lbd.d!==d)S.lbd={d,b:0};S.lbd.b+=n}
+async function lbPush(force){
+ if(!S.setup||!SB_URL)return;const now=Date.now();if(!force&&now-lbLast<60e3)return;
+ const d=today(),st=S.st.day===d?S.st.today:0,fb=S.lbd&&S.lbd.d===d?S.lbd.b:0,nm=(S.name||'Günther').trim().slice(0,24)||'Günther';
+ const sig=[nm,S.st.total,S.total,d,st,fb].join('|');if(sig===lbSent)return;lbLast=now;
+ try{const c=await sbGet();if(!c)return;const {data}=await c.auth.getSession();const uid=data.session&&data.session.user.id;if(!uid)return;
+  let r=await c.from('spieler').upsert({id:uid,name:nm,schritte_gesamt:Math.floor(S.st.total||0),flaschen_gesamt:Math.floor(S.total||0)});if(r.error)throw r.error;
+  r=await c.from('tage').upsert({spieler_id:uid,tag:d,schritte:Math.min(60000,Math.floor(st)),flaschen:Math.min(3000,fb)});if(r.error)throw r.error;
+  lbSent=sig}catch(e){console.warn('Bestenliste:',e&&e.message||e)}
+}
+async function lbFetch(){
+ if(LB_DEMO){const n=['Günther','Kalle','Rudi','Gabi','Testgünther','Uwe','Achim'];return n.map((x,i)=>({platz:i+1,name:x,punkte:Math.round((lbW==='schritte'?14000:160)*(1-i*.12)*({tag:1,woche:6,monat:25,gesamt:90})[lbZ]),ich:x==='Testgünther'})).concat(lbZ==='gesamt'?[]:[{platz:27,name:'<b>Hacker</b>',punkte:12,ich:false}])}
+ const c=await sbGet();if(!c)return null;await lbPush(true);
+ const r=await c.rpc('bestenliste',{wert:lbW,zeitraum:lbZ});if(r.error)throw r.error;return r.data||[];
+}
+async function lbShow(){
+ document.querySelectorAll('[data-lbw]').forEach(b=>b.classList.toggle('on',b.dataset.lbw===lbW));
+ document.querySelectorAll('[data-lbz]').forEach(b=>b.classList.toggle('on',b.dataset.lbz===lbZ));
+ const box=$('#lb'),id=++lbReq,unit=lbW==='schritte'?'Schritte':'Flaschen';
+ const zt={tag:'heute',woche:'diese Woche',monat:'diesen Monat',gesamt:'insgesamt'}[lbZ];
+ if(!SB_URL&&!LB_DEMO){box.innerHTML='<p class="note" style="margin:0">Die Bestenliste wird gerade aufgebaut. Bald geht\'s los!</p>';return}
+ box.innerHTML='<p class="note" style="margin:0">Achim zählt nach …</p>';
+ try{const rows=await lbFetch();if(id!==lbReq)return;
+  if(!rows||!rows.length){box.innerHTML=`<p class="note" style="margin:0">${lbZ==='tag'?'Heute ist noch keiner unterwegs gewesen. Lauf los und sei der Erste!':'Noch keine Einträge.'}</p>`;return}
+  const top=rows.filter(r=>r.platz<=20),me=rows.find(r=>r.ich);
+  const row=r=>`<div class="lbr${r.ich?' me':''}"><span class="lp${r.platz<=3?' m'+r.platz:''}">${r.platz}.</span><span class="ln">${esc(r.name)}${r.ich?' <small>(du)</small>':''}</span><span class="lv">${Number(r.punkte).toLocaleString('de-DE')}</span></div>`;
+  box.innerHTML=`<p class="note" style="margin:0 0 6px">${unit} ${zt}</p>`+top.map(row).join('')+(me&&me.platz>20?'<div class="lbgap">…</div>'+row(me):'')+(me?'':`<p class="note" style="margin:8px 0 0">Du bist ${zt} noch nicht dabei. Jeder Schritt zählt!</p>`);
+ }catch(e){if(id!==lbReq)return;console.warn('Bestenliste:',e&&e.message||e);box.innerHTML='<p class="note" style="margin:0">Achim erreicht gerade niemanden. Kein Netz?</p><div class="flex"><button class="btn ghost" data-lbz="'+lbZ+'">Nochmal versuchen</button></div>'}
+}
 const BIG=[[/aus deiner Tüte geklaut/,'Beklaut!'],[/Uwe ist raus/,'Uwe pennt'],[/Uwe singt jetzt/,'Uwe singt'],[/Erfolg freigeschaltet/,'Erfolg!'],[/Achims Auftrag erledigt/,'Auftrag erledigt!'],[/Durchhalte-Serie/,'Durchhalte-Serie!'],[/Meilenstein/,'Meilenstein!'],[/Tüte ist voll/,'Tüte voll!'],[/Krasser Fund/,'Krasser Fund!'],[/gekidnappt/,'Oh nein …'],[/Gabi hat dich gefickt/,'Mist!'],[/Überfall geglückt/,'Überfall geglückt!'],[/Ich bin Uwe/,'Uwe ist da!'],[/Uwe muss los/,'Tschüss, Uwe'],[/Uwe ist bei Gabi/,'Uwe ist weg'],[/Eimer/,'Vollrausch'],[/Kater/,'Guten Morgen …'],[/JACKPOT/,'JACKPOT!'],[/redet nicht|geduscht|auf eine Wand|Straßenseite/,'Wieder da']];
 const PQ=[];
 function popup(h,t){PQ.push([h,t]);if(PQ.length===1)showPop()}
@@ -554,7 +630,7 @@ function thousand(i,t,rep){
  if(S.pet==='leo'&&Math.random()<.1){const before=rep.bottles;putBottles(3+Math.floor(Math.random()*6),rep);rep.ev.push(rep.bottles>before?'Leo hat dir eine Flasche apportiert. Und noch eine. Und noch eine …':'Leo hat Flaschen angeschleppt, aber die Tüte ist voll.')}
  if(uweAt(t)&&!rep.uweTalk&&Math.random()<.2){rep.uweTalk=1;rep.ev.push(UWE[Math.floor(Math.random()*UWE.length)])}
 }
-function putBottles(b,rep){const got=Math.max(0,Math.min(b,cap()-S.bottles));S.bottles+=got;S.total+=got;rep.bottles+=got;rep.lost+=b-got}
+function putBottles(b,rep){const got=Math.max(0,Math.min(b,cap()-S.bottles));S.bottles+=got;S.total+=got;if(got)lbBottles(got);rep.bottles+=got;rep.lost+=b-got}
 function gain(m,rep){S.money=r2(S.money+m);S.earned=r2(S.earned+m);rep.money+=m}
 // Meldungen: beim Live-Laufen nur Wichtiges, im Tagebuch ein Eintrag pro Spaziergang
 function report(rep){
@@ -582,12 +658,14 @@ function report(rep){
 function walkSteps(n){const now=Date.now();ingest([{start:now-n*10,end:now,n}])}
 // ===== Achims Auftrag des Tages =====
 const QK={
- steps:{g:[[4000,1],[6000,1.5],[8000,2.5]],t:g=>`Lauf heute ${g.toLocaleString('de-DE')} Schritte. „Bewegung ist gut für die Leber“, sagt Achim.`},
- bottles:{g:[[25,1],[40,1.5],[60,2.5]],t:g=>`Sammel heute ${g} Flaschen. Achim braucht Leergut für seine Statistik.`},
- deposit:{g:[[2,1],[3,1.5]],t:g=>`Bring heute ${g}× Pfand zum Automaten. Achim will sehen, dass du fleißig bist.`},
- finds:{g:[[2,1.5],[3,2]],t:g=>`Find heute ${g} Fundstücke. Achim sammelt alles, was komisch ist.`},
+ steps:{g:[[10000,4],[12500,5.5],[15000,8]],t:g=>`Lauf heute ${g.toLocaleString('de-DE')} Schritte. „Bewegung ist gut für die Leber“, sagt Achim.`},
+ bottles:{g:[[100,4],[130,5.5],[160,8]],t:g=>`Sammel heute ${g} Flaschen. Achim braucht Leergut für seine Statistik.`},
+ deposit:{g:[[4,3],[5,4]],t:g=>`Bring heute ${g}× eine volle Ladung (mindestens ${QDEP} Flaschen) zum Automaten. Achim zählt mit, Kleckerkram gilt nicht.`},
+ finds:{g:[[4,4],[6,6]],t:g=>`Find heute ${g} Fundstücke. Achim sammelt alles, was komisch ist.`},
  los:{g:[[1,1]],t:()=>'Kauf heute ein Rubbellos. Achim nennt das „Wirtschaft ankurbeln“.'}};
-function quest(){if(!S.quest||S.quest.day!==today()){const ks=Object.keys(QK),k=ks[Math.floor(Math.random()*ks.length)],o=QK[k].g[Math.floor(Math.random()*QK[k].g.length)];S.quest={day:today(),k,goal:o[0],rew:o[1],prog:0,done:false}}return S.quest}
+// Aufträge V2: deutlich schwerer. Das Rubbellos wird nicht mehr verteilt (bleibt nur für alte Spielstände lesbar).
+const QV=2,QPICK=['steps','bottles','deposit','finds'],QDEP=20;
+function quest(){if(!S.quest||S.quest.day!==today()||(S.quest.v!==QV&&!S.quest.done)){const k=QPICK[Math.floor(Math.random()*QPICK.length)],o=QK[k].g[Math.floor(Math.random()*QK[k].g.length)],old=S.quest&&S.quest.day===today()?S.quest.prog:0;S.quest={v:QV,day:today(),k,goal:o[0],rew:o[1],prog:(k==='steps'||k==='bottles')&&S.quest&&S.quest.k===k?Math.min(o[0]-1,old):0,done:false}}return S.quest}
 function questAdd(k,n){const q=quest();if(q.done||q.k!==k)return;q.prog=Math.min(q.goal,q.prog+n);if(q.prog<q.goal)return;
  q.done=true;S.money=r2(S.money+q.rew);S.earned=r2(S.earned+q.rew);S.cnt.quests=(S.cnt.quests||0)+1;let t=`Achims Auftrag erledigt! Er schiebt dir ${eur(q.rew)} über den Tresen.`;
  if(Math.random()<.3){const pool=FIND.filter(x=>x.r===1),it=pool[Math.floor(Math.random()*pool.length)];if(invAdd(it.id)){S.found[it.id]=(S.found[it.id]||0)+1;t+=` Und dazu: ${it.name}.`}}
@@ -651,7 +729,7 @@ function busyMsg(){return S.ko.kind==='gabi'?`${S.name} muss erst mal klarkommen
 function play(k,ms){anim={k,until:Date.now()+ms}}
 function deposit(){
  if(koOn())return toast(busyMsg());if(!S.bottles)return toast('Keine Flaschen in der Tüte.');
- const b=S.bottles,dm=dumb(),m=r2(b*pfand()*(1-dm*.5));S.bottles=0;S.fullWarn=0;questAdd('deposit',1);S.money=r2(S.money+m);S.earned=r2(S.earned+m);
+ const b=S.bottles,dm=dumb(),m=r2(b*pfand()*(1-dm*.5));S.bottles=0;S.fullWarn=0;if(b>=QDEP)questAdd('deposit',1);S.money=r2(S.money+m);S.earned=r2(S.earned+m);
  const t=`${S.name} hat ${b} Flaschen abgegeben und ${eur(m)} bekommen.`+(dm?' Hat sich besoffen verzählt.':'')+(Math.random()<.12?' Der Automat hat dreimal „Bitte warten“ gesagt.':'');
  play('deposit',2500);addLog(t);toast(t);save();render();
 }
@@ -777,7 +855,7 @@ function render(){
  $('#rank').textContent=`${S.name} · ${rn}`+(nx?` · noch ${nx[0]-S.total} Flaschen bis „${nx[1]}“`:'');
  $('#money').innerHTML=`${eur(S.money)} <small>Kasse</small>`;
  $('#bagp').innerHTML=`${S.bottles}/${cap()} <small>Flaschen</small>`;
- $('#invp').innerHTML=`${invCount()}/${invCap()} <small>Taschen</small>`;
+ $('#lbp').innerHTML='🏆 <small>Bestenliste</small>';$('#invp').innerHTML=`${invCount()}/${invCap()} <small>Taschen</small>`;
  const iv=Object.keys(S.inv||{});
  $('#inv').innerHTML=iv.length?iv.map(id=>{const f=invDef(id),c=S.inv[id];let btns;
   if(id==='handy')btns=`<button class="btn" data-a="use" data-v="handy" data-h="hehler">Hehler · 40 €</button><button class="btn ghost" data-a="use" data-v="handy" data-h="fund">Fundbüro · 8 €</button>`;
@@ -787,9 +865,16 @@ function render(){
  $('#job').classList.toggle('ko',koOn());
  const today_=S.st.day===today()?S.st.today:0,fs=x=>x.toLocaleString('de-DE');
  const kmTxt=km().toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
- const stl=streakOn()?`Durchhalte-Serie: ${S.streak.n} ${S.streak.n===1?'Tag':'Tage'} (+${Math.round(streakB()*100)} % Flaschen)`+(S.streak.last!==today()?` · heute noch ${fs(Math.max(0,STREAK-today_))} Schritte, sonst ist sie weg`:''):`Durchhalte-Serie: ab ${fs(STREAK)} Schritten am Tag`+(today_<STREAK?` · heute noch ${fs(STREAK-today_)}`:'');
+ {// Serien-Kasten: Ladebalken für die Tagesschritte, dahinter die Serie als Flaschen
+  const sn=streakOn()?S.streak.n:0,doneT=S.streak.last===today(),pct=Math.min(1,today_/STREAK),rest=Math.max(0,STREAK-today_),slots=15;
+  const fillN=Math.min(slots,sn),next=!doneT&&sn<slots?pct:0,late=new Date().getHours()>=18;
+  let bt='';for(let i=0;i<slots;i++){const f=i<fillN?1:i===fillN?next:0;bt+=`<svg viewBox="0 0 10 24" class="sb${i<fillN?' on':''}" aria-hidden="true"><rect x="1" y="${8+15*(1-f)}" width="8" height="${15*f}" rx="1.5" class="sbl"/><path d="M3.5 1h3v4l2.5 3v13.5a1.5 1.5 0 0 1-1.5 1.5H2.5A1.5 1.5 0 0 1 1 21.5V8l2.5-3z" class="sbo"/></svg>`}
+  const head=sn?`Durchhalte-Serie: ${sn} ${sn===1?'Tag':'Tage'} · +${Math.round(streakB()*100)} % Flaschen`:'Durchhalte-Serie';
+  const sub=doneT?`<b>Heute geschafft!</b> ${fs(today_)} Schritte. Die Serie steht, morgen geht's weiter.`:sn?`<span class="${late?'swarn':''}">Noch ${fs(rest)} Schritte, sonst ist die Serie weg.</span>`:`Ab ${fs(STREAK)} Schritten am Tag startet die Serie. Jeder Tag in Folge bringt +2 % Flaschen (bis +30 %).`;
+  $('#serie').innerHTML=`<h3>${head}</h3><div class="srow"><div class="sbar${doneT?' ok':''}"><i style="width:${pct*100}%"></i><span>${fs(today_)} / ${fs(STREAK)}</span></div><div class="sbs" title="${sn} ${sn===1?'Tag':'Tage'} Serie">${bt}${sn>slots?`<b>×${sn}</b>`:''}</div></div><p class="note" style="margin:4px 0 0">${sub}</p>`;
+ }
  const sniff=walking()&&S.st.next>0&&S.st.next<=20?`<p class="sniff" style="margin:6px 0 0">${SNIFF[Math.floor(S.st.total/137)%SNIFF.length]}</p>`:'';
- const stepsLine=`${sniff}<p class="note" style="margin:6px 0 0">Heute ${fs(today_)} Schritte · insgesamt ${kmTxt} km · ca. ${fs(Math.round(100/(1.05*findM())))} Schritte pro Flasche<br>${stl}</p>${window.PfandNative?'<div class="flex"><button class="btn ghost" data-a="sync">Schritte aktualisieren</button></div>':''}`;
+ const stepsLine=`${sniff}<p class="note" style="margin:6px 0 0">Heute ${fs(today_)} Schritte · insgesamt ${kmTxt} km · ca. ${fs(Math.round(100/(1.05*findM())))} Schritte pro Flasche</p>${window.PfandNative?'<div class="flex"><button class="btn ghost" data-a="sync">Schritte aktualisieren</button></div>':''}`;
  const q=quest();$('#quest').innerHTML=`<h3>Achims Auftrag des Tages</h3><p style="margin:0">${QK[q.k].t(q.goal)}</p>`+(q.done?`<p class="note" style="margin:6px 0 0"><b>Erledigt!</b> Morgen hat Achim was Neues.</p>`:`<div class="bar"><i style="width:${q.prog/q.goal*100}%"></i></div><span class="left">${fs(q.prog)} von ${fs(q.goal)} · Belohnung ${eur(q.rew)}</span>`);
  $('#job').innerHTML=koOn()?`<h3>${busyMsg()}</h3>${bar(S.ko.start,S.ko.until)}<p class="note" style="margin:6px 0 0">${S.ko.kind==='gabi'?'Gerade zählt nur jeder zweite Schritt.':'Gerade zählen keine Schritte.'}</p>`:walking()?`<h3>${S.name} ist unterwegs.</h3>${stepsLine}`:`<h3>${S.name} pennt auf der Bank.</h3><span class="left">Lauf los! Jeder Schritt mit dem Handy zählt.</span>${stepsLine}`;
  $('#bagbar').style.width=Math.min(100,S.bottles/cap()*100)+'%';$('#bagtxt').textContent=`${S.bottles}/${cap()}`;
@@ -849,7 +934,8 @@ let resetArm=0;
 document.addEventListener('click',e=>{
  const pk=e.target.closest('[data-pick]');if(pk){const f=$('#'+pk.dataset.pick);f.value='';try{f.showPicker?f.showPicker():f.click()}catch(err){f.click()}return}
  const t=e.target.closest('[data-tab]');
- if(t){tab=t.dataset.tab;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===t));document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+tab));window.scrollTo(0,0);if(tab==='kiosk')renderLos();return}
+ if(t){tab=t.dataset.tab;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===t));document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+tab));window.scrollTo(0,0);if(tab==='kiosk')renderLos();if(tab==='top'){lbZ='tag';lbShow()}return}
+ const lw=e.target.closest('[data-lbw],[data-lbz]');if(lw){if(lw.dataset.lbw)lbW=lw.dataset.lbw;if(lw.dataset.lbz)lbZ=lw.dataset.lbz;lbShow();return}
  if(e.target.closest('#ver')){const now=Date.now();verTaps=verTaps.filter(x=>now-x<3000);verTaps.push(now);if(verTaps.length>=5){verTaps=[];$('#cin').value='';$('#cheat').classList.add('on');$('#cin').focus()}return}
  if(e.target.closest('#toast')){$('#toast').classList.remove('on');return}
  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;
@@ -908,6 +994,7 @@ $('#face').addEventListener('change',e=>{S.face=e.target.checked;save();render()
 $('#notif').addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.n;if(!id)return;S.notif[id]=e.target.checked;save();toast(`${id==="bg"?"Im Hintergrund mitzählen":NOTIF.find(x=>x[0]===id)[1]}: ${e.target.checked?'an':'aus'}.`)});
 $('#snm').addEventListener('input',()=>{if(!S.img)$('#sav').textContent=($('#snm').value.trim()[0]||'?').toUpperCase()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(sync())render();tick()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)lbPush(true)});
 window.addEventListener('focus',()=>{if(sync())render()});
 window.addEventListener('storage',e=>{if(e.key===KEY&&sync())render()});
 $('#ver').textContent=VERSION;$('#pver').textContent=`Pfandkönig ${VERSION} · Stand ${BUILD}`;
