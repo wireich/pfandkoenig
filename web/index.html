@@ -300,7 +300,7 @@ textarea{min-height:90px;font-size:13px}
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='pfandkoenig-v1',VERSION='V2.5',BUILD='16.12.2026';
+const KEY='pfandkoenig-v1',VERSION='V2.6',BUILD='16.12.2026';
 const SK=[
  {id:'prof',who:'Professor Promille',name:'Flaschen-Erkennung im Dunkeln',cost:1,time:120,d:'+10 % mehr Flaschen pro Stufe'},
  {id:'rudi',who:'Rolli-Rudi',name:'Einkaufswagen-Fahrkunde',cost:1.5,time:180,d:'+10 Platz in der Tüte pro Stufe'},
@@ -757,15 +757,14 @@ const H_BEER=['Horst zischt das Dosenbier in einem Zug weg. „Na also, geht doc
 const H_BYE=['„Dann geh doch zu Netto!“','„Tschüss, und mach die Tür zu, et zieht.“','Horst dreht das Radio lauter.'];
 const H_PAY=['Horst schiebt %m über den Tresen, als wär’s sein letztes Geld.','„%m. Nich alles auf einmal versaufen.“','Horst zählt %m ab und behält dabei einen Cent „für die Mühe“.'];
 const hCnt=()=>Math.max(0,Math.round(HO.b*HO.p)),hMoney=()=>r2(hCnt()*.25),hFill=s=>s.replaceAll('%b',HO.b).replaceAll('%c',hCnt()).replaceAll('%m',eur(hMoney()));
-function horstShow(txt){$('#ht').textContent=txt;const o=[['ok',`Passt schon. (${eur(hMoney())} nehmen)`]];if(!HO.re)o.push(['re','Zähl nochmal!']);if(!HO.beer&&S.inv&&S.inv.bier)o.push(['beer','Dosenbier anbieten']);o.push(['go','Dann eben nicht.']);
+function horstShow(txt){$('#ht').textContent=txt;const o=[['ok',`Passt schon. (${eur(hMoney())} nehmen)`]];if(!HO.re)o.push(['re','Zähl nochmal!']);if(!HO.beer&&S.inv&&S.inv.bier)o.push(['beer','Dosenbier anbieten']);
  $('#hopt').innerHTML=o.map(([v,l])=>`<button class="btn${v==='go'?' ghost':''}" data-a="ho" data-v="${v}">${l}</button>`).join('');$('#horst').classList.add('on')}
-function horstOpen(){if(koOn())return toast(busyMsg());if(!S.bottles)return toast('Keine Flaschen in der Tüte.');HO={b:S.bottles,p:rnd(.6,.8)};horstShow(pickR(H_HI)+' '+hFill(pickR(H_CNT)))}
+function horstOpen(){if(koOn())return toast(busyMsg());if(!S.bottles)return toast('Keine Flaschen in der Tüte.');if(S.ho){HO=S.ho;HO.b=S.bottles;horstShow('Horst guckt dich an. „Hab ich doch schon gezählt.“ '+hFill('%c Flaschen, %m. Nimm oder lass es.'));return}HO=S.ho={b:S.bottles,p:rnd(.6,.8)};save();horstShow(pickR(H_HI)+' '+hFill(pickR(H_CNT)))}
 function horstPick(v){if(!HO)return;
- if(v==='re'){HO.re=1;const q=Math.random();if(q<.4){HO.p=Math.min(.9,HO.p+.1);horstShow(hFill(pickR(H_UP)))}else if(q<.8)horstShow(hFill(pickR(H_SAME)));else{HO.p=Math.max(.4,HO.p-.1);horstShow(hFill(pickR(H_DOWN)))}return}
- if(v==='beer'){if(!invTake('bier'))return;HO.beer=1;HO.p=Math.max(HO.p,.9);horstShow(hFill(pickR(H_BEER)));save();return}
+ if(v==='re'){HO.re=1;S.ho=HO;save();const q=Math.random();if(q<.4){HO.p=Math.min(.9,HO.p+.1);horstShow(hFill(pickR(H_UP)))}else if(q<.8)horstShow(hFill(pickR(H_SAME)));else{HO.p=Math.max(.4,HO.p-.1);horstShow(hFill(pickR(H_DOWN)))}return}
+ if(v==='beer'){if(!invTake('bier'))return;HO.beer=1;S.ho=HO;HO.p=Math.max(HO.p,.9);horstShow(hFill(pickR(H_BEER)));save();return}
  $('#horst').classList.remove('on');
- if(v==='go'){HO=null;toast('Horst: '+pickR(H_BYE));render();return}
- const b=HO.b,m=hMoney();S.bottles=Math.max(0,S.bottles-b);S.fullWarn=0;if(b>=QDEP)questAdd('deposit',1);S.money=r2(S.money+m);S.earned=r2(S.earned+m);S.cnt.horst=(S.cnt.horst||0)+1;
+ const b=HO.b,m=hMoney();S.bottles=Math.max(0,S.bottles-b);S.fullWarn=0;if(b>=QDEP)questAdd('deposit',1);S.money=r2(S.money+m);S.earned=r2(S.earned+m);S.cnt.horst=(S.cnt.horst||0)+1;S.ho=null;
  const t=`${S.name} hat ${b} Flaschen bei Trinkhalle Horst abgegeben. `+hFill(pickR(H_PAY));HO=null;addLog(t);toast(t);save();render()}
 function water(){
  if(koOn())return toast(busyMsg());const now=Date.now();
