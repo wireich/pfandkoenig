@@ -300,7 +300,7 @@ textarea{min-height:90px;font-size:13px}
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='pfandkoenig-v1',VERSION='V2.4',BUILD='16.12.2026';
+const KEY='pfandkoenig-v1',VERSION='V2.5',BUILD='16.12.2026';
 const SK=[
  {id:'prof',who:'Professor Promille',name:'Flaschen-Erkennung im Dunkeln',cost:1,time:120,d:'+10 % mehr Flaschen pro Stufe'},
  {id:'rudi',who:'Rolli-Rudi',name:'Einkaufswagen-Fahrkunde',cost:1.5,time:180,d:'+10 Platz in der Tüte pro Stufe'},
@@ -546,7 +546,7 @@ async function lbShow(){
   box.innerHTML=`<p class="note" style="margin:0 0 6px">${unit} ${zt}</p>`+top.map(row).join('')+(me&&me.platz>20?'<div class="lbgap">…</div>'+row(me):'')+(me?'':`<p class="note" style="margin:8px 0 0">Du bist ${zt} noch nicht dabei. Jeder Schritt zählt!</p>`);
  }catch(e){if(id!==lbReq)return;console.warn('Bestenliste:',e&&e.message||e);box.innerHTML='<p class="note" style="margin:0">Achim erreicht gerade niemanden. Kein Netz?</p><div class="flex"><button class="btn ghost" data-lbz="'+lbZ+'">Nochmal versuchen</button></div>'}
 }
-const BIG=[[/Erwischt! Der Hausmeister/,'Hausverbot!'],[/eigene Gesicht|selbst in die Fresse|selbst eingesprüht/,'Selbst besprüht!'],[/Pfefferspray ins Gesicht|Pfefferspray\. Gabi flucht|Volle Ladung ins Gesicht/,'Pfefferspray!'],[/aus deiner Tüte geklaut/,'Beklaut!'],[/Uwe ist raus/,'Uwe pennt'],[/Uwe singt jetzt/,'Uwe singt'],[/Erfolg freigeschaltet/,'Erfolg!'],[/Achims Auftrag erledigt/,'Auftrag erledigt!'],[/Durchhalte-Serie/,'Durchhalte-Serie!'],[/Meilenstein/,'Meilenstein!'],[/Tüte ist voll/,'Tüte voll!'],[/Krasser Fund/,'Krasser Fund!'],[/gekidnappt/,'Oh nein …'],[/Gabi hat dich gefickt/,'Mist!'],[/Überfall geglückt/,'Überfall geglückt!'],[/Ich bin Uwe/,'Uwe ist da!'],[/Uwe muss los/,'Tschüss, Uwe'],[/Uwe ist bei Gabi/,'Uwe ist weg'],[/Eimer/,'Vollrausch'],[/Kater/,'Guten Morgen …'],[/JACKPOT/,'JACKPOT!'],[/redet nicht|geduscht|auf eine Wand|Straßenseite/,'Wieder da']];
+const BIG=[[/Erwischt! Der Hausmeister/,'Hausverbot!'],[/eigene Gesicht|selbst in die Fresse|selbst eingesprüht|sich selbst aus/,'Selbst besprüht!'],[/Pfefferspray ins Gesicht|Pfefferspray\. Gabi flucht|Volle Ladung ins Gesicht/,'Pfefferspray!'],[/aus deiner Tüte geklaut/,'Beklaut!'],[/Uwe ist raus/,'Uwe pennt'],[/Uwe singt jetzt/,'Uwe singt'],[/Erfolg freigeschaltet/,'Erfolg!'],[/Achims Auftrag erledigt/,'Auftrag erledigt!'],[/Durchhalte-Serie/,'Durchhalte-Serie!'],[/Meilenstein/,'Meilenstein!'],[/Tüte ist voll/,'Tüte voll!'],[/Krasser Fund/,'Krasser Fund!'],[/gekidnappt/,'Oh nein …'],[/Gabi hat dich gefickt/,'Mist!'],[/Überfall geglückt/,'Überfall geglückt!'],[/Ich bin Uwe/,'Uwe ist da!'],[/Uwe muss los/,'Tschüss, Uwe'],[/Uwe ist bei Gabi/,'Uwe ist weg'],[/Eimer/,'Vollrausch'],[/Kater/,'Guten Morgen …'],[/JACKPOT/,'JACKPOT!'],[/redet nicht|geduscht|auf eine Wand|Straßenseite/,'Wieder da']];
 const PQ=[];
 function popup(h,t){PQ.push([h,t]);if(PQ.length===1)showPop()}
 function showPop(){const [h,t]=PQ[0];$('#poph').textContent=h;$('#popt').textContent=t;$('#pop').classList.add('on')}
@@ -749,7 +749,7 @@ function deposit(trick){
 let HO=null;
 const pickR=a=>a[Math.floor(Math.random()*a.length)];
 const H_HI=['Horst guckt nicht mal vom Kreuzworträtsel hoch. „Pfand? Hinten rum, aber zack.“','Horst kratzt sich am Bauch. „Ach du schon wieder. Kipp aus.“','Horst stellt die Bild-Zeitung weg. „Wat willste? Ah, Leergut. Na dann.“','Horst zieht an der Kippe. „Automat will dich nich mehr, wa? Hehe. Zeig her.“'];
-const H_CNT=['„Dat waren %b? Ich zähl %c. Nimm oder lass es.“','Horst zählt laut: „Eins, zwei, viele … sagen wir %c.“','„%c Flaschen. Die da is kaputt, die da hat kein Pfandzeichen, die zählt nich.“','Horst zählt zweimal und kommt beide Male auf was anderes. „Bleiben wir bei %c.“','„%c. Und guck nich so, ich hab Abitur. Fast.“'];
+const H_CNT=['„Dat waren %b? Ich zähl %c. Nimm oder lass es.“','Horst zählt laut: „Eins, zwei, viele … sagen wir %c.“','„%c Flaschen. Die da is kaputt, die da is aus Polen, die zählt nich.“','Horst zählt zweimal und kommt beide Male auf was anderes. „Bleiben wir bei %c.“','„%c. Und guck nich so, ich hab Abitur. Fast.“'];
 const H_UP=['Horst stöhnt und zählt nochmal. „Ja gut, hier noch paar. Zufrieden?“','„Ach, die lagen unterm Tresen. Na gut, %c.“'];
 const H_SAME=['„Ich zähl nich nochmal. Ich bin doch nich die Sparkasse.“','Horst zählt nochmal, kommt wieder auf %c und grinst.'];
 const H_DOWN=['„Jetzt zähl ich gar nix mehr richtig. %c. Und jetzt nerv nich.“','Horst wird pampig: „Nochmal fragen und ich zähl rückwärts. %c.“'];
@@ -786,7 +786,7 @@ function away(last,now){
 function seen(){if(document.hidden)return;const now=Date.now(),last=+localStorage.getItem(SEEN)||0;if(last&&now-last>60e3)away(last,now);try{localStorage.setItem(SEEN,String(now))}catch(e){}}
 function buyLock(){if(S.money<1.5)return toast('Zu wenig Geld für das Schloss.');pay(1.5,false);S.lockUntil=Date.now()+LOCK;const t='Fahrradschloss gekauft. Die Tüte ist jetzt 8 Stunden lang am Einkaufswagen angekettet.';addLog(t);toast(t);save();render()}
 const SPRAY_OK=['Gabi packt zu, aber %n zieht das Pfefferspray. Volle Ladung ins Gesicht! Gabi kreischt, %n rennt. Nichts verloren.','Pfefferspray ins Gesicht! Gabi heult wie eine Alarmanlage und %n ist weg, bevor sie wieder was sieht.','Gabi hat %n schon am Kragen. Pssst! Pfefferspray. Gabi flucht in drei Sprachen, %n ist längst über alle Berge.'];
-const SPRAY_SELF=['Pfefferspray raus … der Wind hat gedreht. %n hat sich die ganze Ladung selbst in die Fresse gesprüht. Gabi hat ihn heulend eingesammelt, in den Wohnwagen geschleift und richtig gefickt. In der Badewanne. Im Stehen.','Der Wind hat gedreht und %n hat sich selbst eingesprüht. Blind wie ein Maulwurf läuft er Gabi direkt in die Arme. Gabi hat dich gefickt. Auf dem Klappstuhl, mit Schlagermusik. Zweimal.','%n drückt aufs Spray, aber falsch rum. Volltreffer ins eigene Gesicht. Gabi lacht so laut, dass der ganze Block wach wird, und nimmt ihn mit. Gabi hat dich gefickt, in der Badewanne, im Stehen, und hinterher musstest du noch abspülen.'];
+const SPRAY_SELF=['%n hält das Spray falsch rum und knockt sich selbst aus. Aufgewacht ist er in Gabis Wohnwagen. Gabi hat dich gefickt. In der Badewanne. Im Stehen. Und das Spray hat sie behalten.','Pfefferspray raus … der Wind hat gedreht. %n hat sich die ganze Ladung selbst in die Fresse gesprüht. Gabi hat ihn heulend eingesammelt, in den Wohnwagen geschleift und richtig gefickt. In der Badewanne. Im Stehen.','Der Wind hat gedreht und %n hat sich selbst eingesprüht. Blind wie ein Maulwurf läuft er Gabi direkt in die Arme. Gabi hat dich gefickt. Auf dem Klappstuhl, mit Schlagermusik. Zweimal.','%n drückt aufs Spray, aber falsch rum. Volltreffer ins eigene Gesicht. Gabi lacht so laut, dass der ganze Block wach wird, und nimmt ihn mit. Gabi hat dich gefickt, in der Badewanne, im Stehen, und hinterher musstest du noch abspülen.'];
 function gabi(){
  if(koOn())return toast(busyMsg());const now=Date.now(),n=S.name;
  if(now<(S.gabiBan||0))return toast(`${n} traut sich gerade nicht in Gabis Nähe.`);
@@ -795,8 +795,8 @@ function gabi(){
  const u=uweReal(),ch=Math.max(.1,.45+guard()*.15+(u?.1:0)-dumb()-(sick()?.1:0)),r=Math.random();let t,pre='';
  // Pfefferspray: wird nur benutzt, wenn der Überfall schiefgeht
  if(r>=ch&&S.inv&&S.inv.spray){invTake('spray');S.cnt.spray=(S.cnt.spray||0)+1;const q=Math.random(),pick=a=>a[Math.floor(Math.random()*a.length)].replaceAll('%n',n);
-  if(q<.8)t=pick(SPRAY_OK);
-  else if(q<.85){const m=r2(Math.min(S.money*.2,5)),b=Math.ceil(S.bottles*.3);S.money=r2(S.money-m);S.bottles-=b;S.ko={kind:'gabi',start:now,until:now+3*3600e3};S.gabiBan=S.ko.until+2*3600e3;S.cnt.kidnap=(S.cnt.kidnap||0)+1;
+  if(q<.75)t=pick(SPRAY_OK);
+  else if(q<.9){const m=r2(Math.min(S.money*.2,5)),b=Math.ceil(S.bottles*.3);S.money=r2(S.money-m);S.bottles-=b;S.ko={kind:'gabi',start:now,until:now+3*3600e3};S.gabiBan=S.ko.until+2*3600e3;S.cnt.kidnap=(S.cnt.kidnap||0)+1;
    t=pick(SPRAY_SELF)+` Weg sind auch ${eur(m)}`+(b?` und ${b} Flaschen`:'')+'. 3 Std. lang zählt nur jeder zweite Schritt.'}
   else pre='Pfefferspray raus … der Wind hat gedreht, alles geht an Gabi vorbei. '
   if(t){addLog(t);toast(t);save();render();return}}
