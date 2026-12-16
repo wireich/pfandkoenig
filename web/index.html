@@ -195,7 +195,7 @@ textarea{min-height:90px;font-size:13px}
     <p class="note">Drei gleiche Beträge gewinnen. Wie im echten Leben gewinnt meistens der Kiosk.</p>
     <div class="grid" id="lose"></div>
     <div class="card" id="loscard" hidden></div>
-    <h2 style="font-size:20px">Für die Nacht</h2><p class="note">Wer länger als 5 Stunden nicht nach seiner Tüte guckt, wird beklaut. Ein Haustier passt eine Weile mit auf.</p><div class="grid" id="klock"></div><h2 style="font-size:20px">Getränke</h2>
+    <h2 style="font-size:20px">Schutz</h2><p class="note">Wer länger als 5 Stunden nicht nach seiner Tüte guckt, wird beklaut. Ein Haustier passt eine Weile mit auf. Gegen Gabi hilft Pfefferspray. Meistens.</p><div class="grid" id="klock"></div><h2 style="font-size:20px">Getränke</h2>
     <div class="grid" id="kfood"></div>
     <h2 style="font-size:20px">Tageszeitung</h2>
     <div class="card" id="paper"></div>
@@ -294,19 +294,21 @@ textarea{min-height:90px;font-size:13px}
   </div>
 </div>
 <div class="modal" id="pop" role="dialog" aria-modal="true" aria-labelledby="poph"><div class="card"><h2 id="poph" style="margin-top:0"></h2><p id="popt"></p><button class="btn big-btn" data-a="popok" style="margin-top:0">Weiter</button></div></div>
+<div class="modal" id="horst" role="dialog" aria-modal="true"><div class="card"><h2 style="margin-top:0">Trinkhalle Horst</h2><p id="ht" style="font-size:16px;text-align:left"></p><div class="flex" id="hopt" style="flex-direction:column;gap:8px"></div></div></div>
 <div class="modal" id="cheat"><div class="card"><h2 style="margin-top:0">Geheimer Code</h2><input id="cin" autocomplete="off" autocapitalize="characters" placeholder="Code eingeben"><div class="flex" style="margin-top:12px"><button class="btn ghost" data-a="cclose">Schließen</button><button class="btn" data-a="cgo">Einlösen</button></div></div></div>
 <div id="toast" role="status"></div>
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='pfandkoenig-v1',VERSION='V2.3',BUILD='14.12.2026';
+const KEY='pfandkoenig-v1',VERSION='V2.4',BUILD='16.12.2026';
 const SK=[
  {id:'prof',who:'Professor Promille',name:'Flaschen-Erkennung im Dunkeln',cost:1,time:120,d:'+10 % mehr Flaschen pro Stufe'},
  {id:'rudi',who:'Rolli-Rudi',name:'Einkaufswagen-Fahrkunde',cost:1.5,time:180,d:'+10 Platz in der Tüte pro Stufe'},
  {id:'uschi',who:'Automaten-Uschi',name:'Pfandautomaten-Flüstern',cost:2,time:180,d:'+5 % Pfand pro Stufe'},
  {id:'heinz',who:'Opa Heinz',name:'Latschen wie ein Weltmeister',cost:2,time:240,d:'+8 % Fundstücke und Essensgeschenke pro Stufe'},
  {id:'dieter',who:'Zigaretten-Dieter',name:'Kippen-Recycling für Fortgeschrittene',cost:3,time:300,d:'Findet beim Laufen öfter Kleingeld'},
- {id:'kalle',who:'Würfelbecher-Kalle',name:'Geschicklichkeit mit Würfeln',cost:3,time:300,d:'Öfter heimlich nachwürfeln in der Kneipe'}];
+ {id:'kalle',who:'Würfelbecher-Kalle',name:'Geschicklichkeit mit Würfeln',cost:3,time:300,d:'Öfter heimlich nachwürfeln in der Kneipe'},
+ {id:'kurt',who:'Elektriker-Kurt',name:'Automaten-Trickserei',cost:4,time:360,d:'Automat austricksen: +10 % Pfand pro Stufe. Wer erwischt wird, kriegt Hausverbot.'}];
 const PETS=[
  {id:'ratte',name:'Ratte Rüdiger',price:4,find:.05,d:'+5 % Flaschen. Riecht Flaschen, riecht auch selbst.'},
  {id:'taube',name:'Taube Torsten',price:15,find:.1,loot:.1,d:'+10 % Flaschen, +10 % Fundstücke'},
@@ -356,6 +358,7 @@ const FOOD=[
  {id:'cola',k:1,name:'Cola',price:1.2,dd:45,d:'+45 Trinken'},
  {id:'kaffee',name:'Kaffee vom Bäcker',price:1.5,dd:35,h:5,d:'+35 Trinken, wärmt die Finger'},
  {id:'bier',k:1,name:'Dosenbier',price:.6,dd:25,p:.4,d:'+25 Trinken, aber Pegel +0,4 ‰'},
+ {id:'spray',k:2,name:'Pfefferspray',price:3,d:'Wird von selbst benutzt, wenn der Überfall auf Gabi schiefgeht. Meistens hilft es.'},
  {id:'korn',k:1,name:'Flachmann Korn',price:1,p:.9,d:'Pegel +0,9 ‰. Löscht keinen Durst, nur Sorgen.'}];
 const LOSE=[
  {id:'pfennig',name:'Glückspfennig',price:1,col:'#a8612c',pr:[[1,.15],[2,.08],[5,.02],[50,.001]],d:'Oft kleine Gewinne, selten 50 €'},
@@ -543,7 +546,7 @@ async function lbShow(){
   box.innerHTML=`<p class="note" style="margin:0 0 6px">${unit} ${zt}</p>`+top.map(row).join('')+(me&&me.platz>20?'<div class="lbgap">…</div>'+row(me):'')+(me?'':`<p class="note" style="margin:8px 0 0">Du bist ${zt} noch nicht dabei. Jeder Schritt zählt!</p>`);
  }catch(e){if(id!==lbReq)return;console.warn('Bestenliste:',e&&e.message||e);box.innerHTML='<p class="note" style="margin:0">Achim erreicht gerade niemanden. Kein Netz?</p><div class="flex"><button class="btn ghost" data-lbz="'+lbZ+'">Nochmal versuchen</button></div>'}
 }
-const BIG=[[/aus deiner Tüte geklaut/,'Beklaut!'],[/Uwe ist raus/,'Uwe pennt'],[/Uwe singt jetzt/,'Uwe singt'],[/Erfolg freigeschaltet/,'Erfolg!'],[/Achims Auftrag erledigt/,'Auftrag erledigt!'],[/Durchhalte-Serie/,'Durchhalte-Serie!'],[/Meilenstein/,'Meilenstein!'],[/Tüte ist voll/,'Tüte voll!'],[/Krasser Fund/,'Krasser Fund!'],[/gekidnappt/,'Oh nein …'],[/Gabi hat dich gefickt/,'Mist!'],[/Überfall geglückt/,'Überfall geglückt!'],[/Ich bin Uwe/,'Uwe ist da!'],[/Uwe muss los/,'Tschüss, Uwe'],[/Uwe ist bei Gabi/,'Uwe ist weg'],[/Eimer/,'Vollrausch'],[/Kater/,'Guten Morgen …'],[/JACKPOT/,'JACKPOT!'],[/redet nicht|geduscht|auf eine Wand|Straßenseite/,'Wieder da']];
+const BIG=[[/Erwischt! Der Hausmeister/,'Hausverbot!'],[/eigene Gesicht|selbst in die Fresse|selbst eingesprüht/,'Selbst besprüht!'],[/Pfefferspray ins Gesicht|Pfefferspray\. Gabi flucht|Volle Ladung ins Gesicht/,'Pfefferspray!'],[/aus deiner Tüte geklaut/,'Beklaut!'],[/Uwe ist raus/,'Uwe pennt'],[/Uwe singt jetzt/,'Uwe singt'],[/Erfolg freigeschaltet/,'Erfolg!'],[/Achims Auftrag erledigt/,'Auftrag erledigt!'],[/Durchhalte-Serie/,'Durchhalte-Serie!'],[/Meilenstein/,'Meilenstein!'],[/Tüte ist voll/,'Tüte voll!'],[/Krasser Fund/,'Krasser Fund!'],[/gekidnappt/,'Oh nein …'],[/Gabi hat dich gefickt/,'Mist!'],[/Überfall geglückt/,'Überfall geglückt!'],[/Ich bin Uwe/,'Uwe ist da!'],[/Uwe muss los/,'Tschüss, Uwe'],[/Uwe ist bei Gabi/,'Uwe ist weg'],[/Eimer/,'Vollrausch'],[/Kater/,'Guten Morgen …'],[/JACKPOT/,'JACKPOT!'],[/redet nicht|geduscht|auf eine Wand|Straßenseite/,'Wieder da']];
 const PQ=[];
 function popup(h,t){PQ.push([h,t]);if(PQ.length===1)showPop()}
 function showPop(){const [h,t]=PQ[0];$('#poph').textContent=h;$('#popt').textContent=t;$('#pop').classList.add('on')}
@@ -731,12 +734,39 @@ function pushApp(){try{if(window.PfandNative&&PfandNative.update)PfandNative.upd
 // ===== Sofort-Aktionen =====
 function busyMsg(){return S.ko.kind==='gabi'?`${S.name} muss erst mal klarkommen.`:`${S.name} pennt seinen Rausch aus.`}
 function play(k,ms){anim={k,until:Date.now()+ms}}
-function deposit(){
- if(koOn())return toast(busyMsg());if(!S.bottles)return toast('Keine Flaschen in der Tüte.');
- const b=S.bottles,dm=dumb(),m=r2(b*pfand()*(1-dm*.5));S.bottles=0;S.fullWarn=0;if(b>=QDEP)questAdd('deposit',1);S.money=r2(S.money+m);S.earned=r2(S.earned+m);
- const t=`${S.name} hat ${b} Flaschen abgegeben und ${eur(m)} bekommen.`+(dm?' Hat sich besoffen verzählt.':'')+(Math.random()<.12?' Der Automat hat dreimal „Bitte warten“ gesagt.':'');
+const BANDEP=24*3600e3;
+const depBan=()=>Date.now()<(S.depBan||0);
+const trickRisk=()=>.015+.015*lv('kurt');
+function deposit(trick){
+ if(koOn())return toast(busyMsg());if(!S.bottles)return toast('Keine Flaschen in der Tüte.');if(depBan())return horstOpen();
+ const l=trick?lv('kurt'):0;
+ if(l&&Math.random()<trickRisk()){S.depBan=Date.now()+BANDEP;S.cnt.caught=(S.cnt.caught||0)+1;const t=`Erwischt! Der Hausmeister hat gesehen, wie ${S.name} am Automaten rumgefummelt hat. Kein Geld, die Flaschen fliegen zurück in die Tüte, und 24 Std. Hausverbot am Automaten. Bis dahin bleibt nur Trinkhalle Horst.`;addLog(t);toast(t);save();render();return}
+ const b=S.bottles,dm=dumb(),m=r2(b*pfand()*(1+.1*l)*(1-dm*.5));S.bottles=0;S.fullWarn=0;if(b>=QDEP)questAdd('deposit',1);S.money=r2(S.money+m);S.earned=r2(S.earned+m);
+ const t=`${S.name} hat ${b} Flaschen abgegeben und ${eur(m)} bekommen.`+(l?` Der Automat hat sich verschluckt und ${l*10} % mehr ausgespuckt.`:'')+(dm?' Hat sich besoffen verzählt.':'')+(Math.random()<.12?' Der Automat hat dreimal „Bitte warten“ gesagt.':'');
  play('deposit',2500);addLog(t);toast(t);save();render();
 }
+// Trinkhalle Horst: zählt nie richtig. Kleines Gespräch mit Auswahl, läuft jedes Mal ein bisschen anders.
+let HO=null;
+const pickR=a=>a[Math.floor(Math.random()*a.length)];
+const H_HI=['Horst guckt nicht mal vom Kreuzworträtsel hoch. „Pfand? Hinten rum, aber zack.“','Horst kratzt sich am Bauch. „Ach du schon wieder. Kipp aus.“','Horst stellt die Bild-Zeitung weg. „Wat willste? Ah, Leergut. Na dann.“','Horst zieht an der Kippe. „Automat will dich nich mehr, wa? Hehe. Zeig her.“'];
+const H_CNT=['„Dat waren %b? Ich zähl %c. Nimm oder lass es.“','Horst zählt laut: „Eins, zwei, viele … sagen wir %c.“','„%c Flaschen. Die da is kaputt, die da hat kein Pfandzeichen, die zählt nich.“','Horst zählt zweimal und kommt beide Male auf was anderes. „Bleiben wir bei %c.“','„%c. Und guck nich so, ich hab Abitur. Fast.“'];
+const H_UP=['Horst stöhnt und zählt nochmal. „Ja gut, hier noch paar. Zufrieden?“','„Ach, die lagen unterm Tresen. Na gut, %c.“'];
+const H_SAME=['„Ich zähl nich nochmal. Ich bin doch nich die Sparkasse.“','Horst zählt nochmal, kommt wieder auf %c und grinst.'];
+const H_DOWN=['„Jetzt zähl ich gar nix mehr richtig. %c. Und jetzt nerv nich.“','Horst wird pampig: „Nochmal fragen und ich zähl rückwärts. %c.“'];
+const H_BEER=['Horst zischt das Dosenbier in einem Zug weg. „Na also, geht doch. Für dich mach ich %c.“','Horst rülpst zufrieden. „Du bist ja doch nich so verkehrt. %c, und jetzt raus.“'];
+const H_BYE=['„Dann geh doch zu Netto!“','„Tschüss, und mach die Tür zu, et zieht.“','Horst dreht das Radio lauter.'];
+const H_PAY=['Horst schiebt %m über den Tresen, als wär’s sein letztes Geld.','„%m. Nich alles auf einmal versaufen.“','Horst zählt %m ab und behält dabei einen Cent „für die Mühe“.'];
+const hCnt=()=>Math.max(0,Math.round(HO.b*HO.p)),hMoney=()=>r2(hCnt()*.25),hFill=s=>s.replaceAll('%b',HO.b).replaceAll('%c',hCnt()).replaceAll('%m',eur(hMoney()));
+function horstShow(txt){$('#ht').textContent=txt;const o=[['ok',`Passt schon. (${eur(hMoney())} nehmen)`]];if(!HO.re)o.push(['re','Zähl nochmal!']);if(!HO.beer&&S.inv&&S.inv.bier)o.push(['beer','Dosenbier anbieten']);o.push(['go','Dann eben nicht.']);
+ $('#hopt').innerHTML=o.map(([v,l])=>`<button class="btn${v==='go'?' ghost':''}" data-a="ho" data-v="${v}">${l}</button>`).join('');$('#horst').classList.add('on')}
+function horstOpen(){if(koOn())return toast(busyMsg());if(!S.bottles)return toast('Keine Flaschen in der Tüte.');HO={b:S.bottles,p:rnd(.6,.8)};horstShow(pickR(H_HI)+' '+hFill(pickR(H_CNT)))}
+function horstPick(v){if(!HO)return;
+ if(v==='re'){HO.re=1;const q=Math.random();if(q<.4){HO.p=Math.min(.9,HO.p+.1);horstShow(hFill(pickR(H_UP)))}else if(q<.8)horstShow(hFill(pickR(H_SAME)));else{HO.p=Math.max(.4,HO.p-.1);horstShow(hFill(pickR(H_DOWN)))}return}
+ if(v==='beer'){if(!invTake('bier'))return;HO.beer=1;HO.p=Math.max(HO.p,.9);horstShow(hFill(pickR(H_BEER)));save();return}
+ $('#horst').classList.remove('on');
+ if(v==='go'){HO=null;toast('Horst: '+pickR(H_BYE));render();return}
+ const b=HO.b,m=hMoney();S.bottles=Math.max(0,S.bottles-b);S.fullWarn=0;if(b>=QDEP)questAdd('deposit',1);S.money=r2(S.money+m);S.earned=r2(S.earned+m);S.cnt.horst=(S.cnt.horst||0)+1;
+ const t=`${S.name} hat ${b} Flaschen bei Trinkhalle Horst abgegeben. `+hFill(pickR(H_PAY));HO=null;addLog(t);toast(t);save();render()}
 function water(){
  if(koOn())return toast(busyMsg());const now=Date.now();
  if(now<(S.waterAt||0)+WATERCD)return toast(`Am Brunnen hängt der Hausmeister rum. Wieder in ${dur((S.waterAt+WATERCD-now)/1000)}.`);
@@ -755,15 +785,24 @@ function away(last,now){
 }
 function seen(){if(document.hidden)return;const now=Date.now(),last=+localStorage.getItem(SEEN)||0;if(last&&now-last>60e3)away(last,now);try{localStorage.setItem(SEEN,String(now))}catch(e){}}
 function buyLock(){if(S.money<1.5)return toast('Zu wenig Geld für das Schloss.');pay(1.5,false);S.lockUntil=Date.now()+LOCK;const t='Fahrradschloss gekauft. Die Tüte ist jetzt 8 Stunden lang am Einkaufswagen angekettet.';addLog(t);toast(t);save();render()}
+const SPRAY_OK=['Gabi packt zu, aber %n zieht das Pfefferspray. Volle Ladung ins Gesicht! Gabi kreischt, %n rennt. Nichts verloren.','Pfefferspray ins Gesicht! Gabi heult wie eine Alarmanlage und %n ist weg, bevor sie wieder was sieht.','Gabi hat %n schon am Kragen. Pssst! Pfefferspray. Gabi flucht in drei Sprachen, %n ist längst über alle Berge.'];
+const SPRAY_SELF=['Pfefferspray raus … der Wind hat gedreht. %n hat sich die ganze Ladung selbst in die Fresse gesprüht. Gabi hat ihn heulend eingesammelt, in den Wohnwagen geschleift und richtig gefickt. In der Badewanne. Im Stehen.','Der Wind hat gedreht und %n hat sich selbst eingesprüht. Blind wie ein Maulwurf läuft er Gabi direkt in die Arme. Gabi hat dich gefickt. Auf dem Klappstuhl, mit Schlagermusik. Zweimal.','%n drückt aufs Spray, aber falsch rum. Volltreffer ins eigene Gesicht. Gabi lacht so laut, dass der ganze Block wach wird, und nimmt ihn mit. Gabi hat dich gefickt, in der Badewanne, im Stehen, und hinterher musstest du noch abspülen.'];
 function gabi(){
  if(koOn())return toast(busyMsg());const now=Date.now(),n=S.name;
  if(now<(S.gabiBan||0))return toast(`${n} traut sich gerade nicht in Gabis Nähe.`);
  if(now<(S.gabiCd||0))return toast(`Gabi ist noch auf der Hut. Wieder in ${dur((S.gabiCd-now)/1000)}.`);
  S.gabiCd=now+GABICD;play('gabi',3000);
- const u=uweReal(),ch=Math.max(.1,.45+guard()*.15+(u?.1:0)-dumb()-(sick()?.1:0)),r=Math.random();let t;
+ const u=uweReal(),ch=Math.max(.1,.45+guard()*.15+(u?.1:0)-dumb()-(sick()?.1:0)),r=Math.random();let t,pre='';
+ // Pfefferspray: wird nur benutzt, wenn der Überfall schiefgeht
+ if(r>=ch&&S.inv&&S.inv.spray){invTake('spray');S.cnt.spray=(S.cnt.spray||0)+1;const q=Math.random(),pick=a=>a[Math.floor(Math.random()*a.length)].replaceAll('%n',n);
+  if(q<.8)t=pick(SPRAY_OK);
+  else if(q<.85){const m=r2(Math.min(S.money*.2,5)),b=Math.ceil(S.bottles*.3);S.money=r2(S.money-m);S.bottles-=b;S.ko={kind:'gabi',start:now,until:now+3*3600e3};S.gabiBan=S.ko.until+2*3600e3;S.cnt.kidnap=(S.cnt.kidnap||0)+1;
+   t=pick(SPRAY_SELF)+` Weg sind auch ${eur(m)}`+(b?` und ${b} Flaschen`:'')+'. 3 Std. lang zählt nur jeder zweite Schritt.'}
+  else pre='Pfefferspray raus … der Wind hat gedreht, alles geht an Gabi vorbei. '
+  if(t){addLog(t);toast(t);save();render();return}}
  if(r<ch){const b=Math.min(cap()-S.bottles,Math.round(rnd(15,40))),m=r2(rnd(0,2));S.bottles+=b;S.total+=b;S.money=r2(S.money+m);S.earned=r2(S.earned+m);S.cnt.gabiWin=(S.cnt.gabiWin||0)+1;t=`Überfall geglückt! ${n} hat Gabi die Tüte abgenommen: ${b} Flaschen`+(m?` und ${eur(m)}`:'')+'. Gabi schwört Rache.'}
- else if(r<ch+(1-ch)*.7){const m=r2(Math.min(S.money*.2,5)),b=Math.ceil(S.bottles*.3);S.money=r2(S.money-m);S.bottles-=b;t=`Gabi hat dich gefickt. Sie nimmt dir ${eur(m)}`+(b?` und ${b} Flaschen`:'')+' ab und lacht dabei.'}
- else{const m=r2(Math.min(S.money*.1,3));S.money=r2(S.money-m);S.ko={kind:'gabi',start:now,until:now+3*3600e3};S.gabiBan=S.ko.until+2*3600e3;S.cnt.kidnap=(S.cnt.kidnap||0)+1;t=`Gabi hat ${n} gekidnappt und in ihren Wohnwagen gezerrt. Gabi hat dich gefickt. Im wahrsten Sinne. ${n} muss erst mal klarkommen. 3 Std. lang zählt nur jeder zweite Schritt.`;if(u&&Math.random()<.4){S.uwe=null;t+=' Uwe ist bei Gabi geblieben.'}}
+ else if(r<ch+(1-ch)*.7){const m=r2(Math.min(S.money*.2,5)),b=Math.ceil(S.bottles*.3);S.money=r2(S.money-m);S.bottles-=b;t=pre+`Gabi hat dich gefickt. Sie nimmt dir ${eur(m)}`+(b?` und ${b} Flaschen`:'')+' ab und lacht dabei.'}
+ else{const m=r2(Math.min(S.money*.1,3));S.money=r2(S.money-m);S.ko={kind:'gabi',start:now,until:now+3*3600e3};S.gabiBan=S.ko.until+2*3600e3;S.cnt.kidnap=(S.cnt.kidnap||0)+1;t=pre+`Gabi hat ${n} gekidnappt und in ihren Wohnwagen gezerrt. Gabi hat dich gefickt. Im wahrsten Sinne. ${n} muss erst mal klarkommen. 3 Std. lang zählt nur jeder zweite Schritt.`;if(u&&Math.random()<.4){S.uwe=null;t+=' Uwe ist bei Gabi geblieben.'}}
  addLog(t);toast(t);save();render();
 }
 function startTrain(id){
@@ -883,7 +922,9 @@ function render(){
  $('#job').innerHTML=koOn()?`<h3>${busyMsg()}</h3>${bar(S.ko.start,S.ko.until)}<p class="note" style="margin:6px 0 0">${S.ko.kind==='gabi'?'Gerade zählt nur jeder zweite Schritt.':'Gerade zählen keine Schritte.'}</p>`:walking()?`<h3>${S.name} ist unterwegs.</h3>${stepsLine}`:`<h3>${S.name} pennt auf der Bank.</h3><span class="left">Lauf los! Jeder Schritt mit dem Handy zählt.</span>${stepsLine}`;
  $('#bagbar').style.width=Math.min(100,S.bottles/cap()*100)+'%';$('#bagtxt').textContent=`${S.bottles}/${cap()}`;
  const tc=$('#test');tc.hidden=!!window.PfandNative;if(!tc.hidden)tc.innerHTML=`<b>Testmodus</b><p class="note" style="margin:2px 0 8px">Im Browser gibt es keinen Schrittzähler. Hier kannst du Schritte vortäuschen.</p><div class="flex" style="margin:0">${[100,1000,5000].map(n=>`<button class="btn ghost" data-a="steps" data-v="${n}">+${fs(n)} Schritte</button>`).join('')}</div>`;
- $('#deposit').innerHTML=act('deposit',0,S.bottles?`${S.bottles} Flaschen abgeben`:'Tüte ist leer',S.bottles?`sofort · bringt ${eur(r2(S.bottles*pfand()))}`:'Erst laufen gehen',busy||!S.bottles);
+ {const kl=lv('kurt');$('#deposit').innerHTML=depBan()?act('horst',0,S.bottles?`${S.bottles} Flaschen bei Trinkhalle Horst abgeben`:'Tüte ist leer',`Hausverbot am Automaten noch ${dur((S.depBan-now)/1000)} · Horst zählt, wie er will`,busy||!S.bottles)
+  :act('deposit',0,S.bottles?(kl?'Ehrlich abgeben':`${S.bottles} Flaschen abgeben`):'Tüte ist leer',S.bottles?`${kl?S.bottles+' Flaschen · ':''}sofort · bringt ${eur(r2(S.bottles*pfand()))}`:'Erst laufen gehen',busy||!S.bottles)
+  +(kl?act('trick',0,'Automat austricksen',S.bottles?`bringt ${eur(r2(S.bottles*pfand()*(1+.1*kl)))} (+${kl*10} %) · Risiko erwischt zu werden: ${Math.round(trickRisk()*100)} %`:'Erst laufen gehen',busy||!S.bottles):'')}
  const nd=needs(),bf=Math.round(buff()*100),dmb=dumb();
  $('#hub').style.width=nd.h+'%';$('#hut').textContent=Math.round(nd.h)+' %';
  $('#dub').style.width=nd.d+'%';$('#dut').textContent=Math.round(nd.d)+' %';
@@ -892,8 +933,8 @@ function render(){
  const wcd=(S.waterAt||0)+WATERCD-now;
  $('#food').innerHTML=act('water',0,'Leitungswasser vom Brunnen',wcd>0?`wieder in ${dur(wcd/1000)}`:'sofort · gratis · +40 Trinken · alle 3 Stunden',busy||wcd>0)+FOOD.filter(f=>!f.k).map(f=>act('eat',f.id,f.name,`${eur(f.price)} · ${f.d}`,S.money<f.price||invCount()>=invCap())).join('');
  const room=10-(S.debt||0);
- {const lu=(S.lockUntil||0)-now;$('#klock').innerHTML=act('lock',0,'Fahrradschloss',(lu>0?`hält noch ${dur(lu/1000)} · `:'')+`${eur(1.5)} · schützt die Tüte 8 Stunden lang`,S.money<1.5)}
- $('#kfood').innerHTML=FOOD.filter(f=>f.k).map(f=>act('eat',f.id,f.name,`${eur(f.price)} · ${f.d}`+(S.money<f.price?' · anschreiben':''),S.money+room<f.price||invCount()>=invCap())).join('');
+ {const lu=(S.lockUntil||0)-now;$('#klock').innerHTML=act('lock',0,'Fahrradschloss',(lu>0?`hält noch ${dur(lu/1000)} · `:'')+`${eur(1.5)} · schützt die Tüte 8 Stunden lang`,S.money<1.5)+FOOD.filter(f=>f.k===2).map(f=>act('eat',f.id,f.name+(S.inv&&S.inv[f.id]?` (${S.inv[f.id]} dabei)`:''),`${eur(f.price)} · ${f.d}`,S.money<f.price||invCount()>=invCap())).join('')}
+ $('#kfood').innerHTML=FOOD.filter(f=>f.k===1).map(f=>act('eat',f.id,f.name,`${eur(f.price)} · ${f.d}`+(S.money<f.price?' · anschreiben':''),S.money+room<f.price||invCount()>=invCap())).join('');
  const pd=S.paper&&S.paper.day===today();
  $('#paper').innerHTML=pd?`<b>${S.paper.h}</b><p class="note" style="margin:6px 0 0">${PAPER.find(P=>P.k===S.paper.k).b}${Date.now()<S.paper.until?'':' (abgelaufen)'}. Morgen gibt's eine neue.</p>${Date.now()<S.paper.until?bar(S.paper.start,S.paper.until):''}`:`<p style="margin:0 0 10px">Einmal am Tag, mit Tagestipp und Bonus für 4 Stunden.</p><button class="btn" data-a="paper"${S.money+room<.8?' disabled':''}>Zeitung kaufen · ${eur(.8)}</button>`;
  $('#debt').innerHTML=S.debt>0?`<p style="margin:0"><b>Offen: ${eur(S.debt)}</b> von 10,00 €</p><p class="note" style="margin:6px 0 0">Achim holt sich sein Geld automatisch, sobald du wieder was in der Kasse hast. Rubbellose gibt's nicht auf Pump.</p>`:`<p style="margin:0">Kein Deckel offen. Bei Achim kannst du Getränke und Zeitung bis 10 € anschreiben lassen.</p>`;
@@ -944,7 +985,10 @@ document.addEventListener('click',e=>{
  if(e.target.closest('#toast')){$('#toast').classList.remove('on');return}
  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;
  if(a==='steps')walkSteps(+v);
- else if(a==='deposit')deposit();
+ else if(a==='deposit')deposit(false);
+ else if(a==='trick')deposit(true);
+ else if(a==='horst')horstOpen();
+ else if(a==='ho')horstPick(v);
  else if(a==='water')water();
  else if(a==='lock')buyLock();
  else if(a==='gabi')gabi();
