@@ -2,6 +2,8 @@
 -- Einmal komplett im Supabase SQL-Editor ausführen (SQL Editor → New query → einfügen → Run).
 -- Kann gefahrlos noch einmal ausgeführt werden.
 
+begin;
+
 -- 1) Tabellen --------------------------------------------------------------
 
 -- Ein Eintrag pro Handy (anonyme Anmeldung). Hält die Gesamtwerte.
@@ -21,6 +23,9 @@ create table if not exists public.tage (
   flaschen   int  not null default 0 check (flaschen between 0 and 3000),
   primary key (spieler_id, tag)
 );
+-- Insgesamt verdientes Geld in Euro, daraus macht das Spiel den Rang (ab V2.7).
+-- Leer, solange ein Spieler noch eine ältere Version hat.
+alter table public.spieler add column if not exists verdient numeric(12,2) check (verdient >= 0);
 create index if not exists tage_tag on public.tage (tag);
 
 -- 2) Plausibilitätsprüfung --------------------------------------------------
@@ -37,6 +42,10 @@ begin
       new.id := old.id;
       new.schritte_gesamt := least(greatest(new.schritte_gesamt, old.schritte_gesamt), old.schritte_gesamt + 100000);
       new.flaschen_gesamt := least(greatest(new.flaschen_gesamt, old.flaschen_gesamt), old.flaschen_gesamt + 5000);
+      -- Der Verdienst darf auch sinken (neues Spiel angefangen), aber nur begrenzt springen
+      if old.verdient is not null then
+        new.verdient := least(new.verdient, old.verdient + 5000);
+      end if;
     end if;
     new.aktualisiert := now();
   else
@@ -89,8 +98,10 @@ grant insert, update on public.spieler, public.tage to authenticated;
 -- wert: 'schritte' | 'flaschen'    zeitraum: 'tag' | 'woche' | 'monat' | 'gesamt'
 -- Liefert die Top 20 und zusätzlich den eigenen Platz, falls man nicht dabei ist.
 
-create or replace function public.bestenliste(wert text, zeitraum text)
-returns table (platz bigint, name text, punkte bigint, ich boolean)
+-- Erst löschen, weil sich die Spalten der Antwort geändert haben (es gehen keine Daten verloren)
+drop function if exists public.bestenliste(text, text);
+create function public.bestenliste(wert text, zeitraum text)
+returns table (platz bigint, name text, punkte bigint, ich boolean, verdient numeric)
 language sql stable set search_path = public as $$
   with h as (select (now() at time zone 'Europe/Berlin')::date as d),
   von as (
@@ -102,7 +113,7 @@ language sql stable set search_path = public as $$
     from h
   ),
   basis as (
-    select s.id, s.name,
+    select s.id, s.name, s.verdient,
       case when zeitraum = 'gesamt'
         then case when wert = 'schritte' then s.schritte_gesamt else s.flaschen_gesamt end
         else (select coalesce(sum(case when wert = 'schritte' then t.schritte else t.flaschen end), 0)
@@ -113,13 +124,18 @@ language sql stable set search_path = public as $$
     where wert in ('schritte', 'flaschen') and zeitraum in ('tag', 'woche', 'monat', 'gesamt')
   ),
   rang as (
-    select id, name, punkte, rank() over (order by punkte desc) as platz
+    select id, name, verdient, punkte, rank() over (order by punkte desc) as platz
     from basis where punkte > 0
   )
-  select platz, name, punkte, id = auth.uid() as ich
+  select platz, name, punkte, id = auth.uid() as ich, verdient
   from rang
   where platz <= 20 or id = auth.uid()
   order by platz, name;
 $$;
 
 grant execute on function public.bestenliste(text, text) to anon, authenticated;
+
+-- Dem Spiel sofort die neue Spalte bekannt machen
+notify pgrst, 'reload schema';
+
+commit;

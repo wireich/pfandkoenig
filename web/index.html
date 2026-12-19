@@ -61,6 +61,12 @@ main{max-width:720px;margin:0 auto;padding:0 max(4vw,14px)}
 .ln{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ln small{font-weight:400;color:var(--mute)}
 .lv{font-weight:800;white-space:nowrap}
+.ln .lrk{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+.rkn{font-family:"Permanent Marker";font-size:26px;line-height:1.2;color:var(--acc)}
+#rang summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800}
+#rang summary::before{content:'▸';margin-right:8px}#rang details[open] summary::before{content:'▾'}
+.rkr{display:flex;justify-content:space-between;gap:10px;padding:6px 8px;border-radius:10px}
+.rkr.on{background:color-mix(in srgb,var(--acc) 18%,transparent);font-weight:800}.rkr.off{color:var(--mute)}
 .lbgap{text-align:center;color:var(--mute);padding:2px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -154,6 +160,8 @@ textarea{min-height:90px;font-size:13px}
   <section class="tab on" id="t-street">
     <div class="scene" id="scene"></div>
     <div class="card job" id="job"></div>
+    <div class="card job" id="rang"><span class="note">Dein Rang</span><div class="rkn" id="rkn"></div><div class="bar"><i id="rkb"></i></div><p class="note" id="rkt" style="margin:0"></p>
+      <details><summary>Alle Ränge</summary><p class="note" style="margin:0 0 4px">Es zählt das Geld, das du insgesamt verdient hast. Ausgeben macht nichts. Geklaute Flaschen bringen nichts ein.</p><div id="rkl"></div></details></div>
     <div class="card job" id="serie"></div>
     <div class="card job uwe" id="uwe" hidden></div>
     <div class="card need">
@@ -211,7 +219,7 @@ textarea{min-height:90px;font-size:13px}
     <div class="seg"><button data-lbw="schritte" class="on">Schritte</button><button data-lbw="flaschen">Flaschen</button></div>
     <div class="seg"><button data-lbz="tag" class="on">Tag</button><button data-lbz="woche">Woche</button><button data-lbz="monat">Monat</button><button data-lbz="gesamt">Gesamt</button></div>
     <div class="card" id="lb"></div>
-    <p class="note">Die Woche geht von Montag bis Sonntag. Tag, Woche und Monat zählen ab Version V2.2.</p>
+    <p class="note">Die Woche geht von Montag bis Sonntag. Tag, Woche und Monat zählen ab Version V2.2. Unter dem Namen steht der Rang. Er geht nach dem insgesamt verdienten Geld.</p>
   </section>
   <section class="tab" id="t-inv">
     <h2>Deine Taschen</h2>
@@ -300,7 +308,7 @@ textarea{min-height:90px;font-size:13px}
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='pfandkoenig-v1',VERSION='V2.6',BUILD='16.12.2026';
+const KEY='pfandkoenig-v1',VERSION='V2.7',BUILD='19.12.2026';
 const SK=[
  {id:'prof',who:'Professor Promille',name:'Flaschen-Erkennung im Dunkeln',cost:1,time:120,d:'+10 % mehr Flaschen pro Stufe'},
  {id:'rudi',who:'Rolli-Rudi',name:'Einkaufswagen-Fahrkunde',cost:1.5,time:180,d:'+10 Platz in der Tüte pro Stufe'},
@@ -327,7 +335,8 @@ const ITEMS=[
  {id:'brille',name:'Sonnenbrille vom Fundbüro',price:90,find:.1,loot:.15,d:'+10 % Flaschen, +15 % Fundstücke'},
  {id:'wagen',name:'Einkaufswagen (geliehen)',price:150,cap:80,d:'+80 Platz in der Tüte'},
  {id:'boller',name:'Bollerwagen',price:500,cap:150,d:'+150 Platz in der Tüte'}];
-const RANKS=[[0,'Frischling'],[50,'Tonnentaucher'],[250,'Pfandpraktikant'],[1000,'Flaschenflüsterer'],[5000,'Pfandbaron'],[20000,'Pfandkönig']];
+// Ränge gehen nach insgesamt verdientem Geld (S.earned), nicht nach Schritten oder Flaschen
+const RANKS=[[0,'Frischling'],[12.5,'Tonnentaucher'],[62.5,'Pfandpraktikant'],[250,'Flaschenflüsterer'],[1250,'Pfandbaron'],[5000,'Pfandkönig']];
 const BETS=[.5,1,2,5,10];
 const PACK=100,DAYMAX=40000,WATERCD=3*3600e3,GABICD=2*3600e3;
 let S,tab='street',anim={k:null,until:0};
@@ -491,7 +500,8 @@ const eur=n=>n.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
 const r2=n=>Math.round(n*100)/100;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const dur=sec=>{sec=Math.max(0,Math.ceil(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?`${h} Std. ${m} Min.`:m?`${m}:${String(s).padStart(2,'0')} Min.`:`${s} Sek.`};
-const rank=()=>{let r=RANKS[0];for(const x of RANKS)if(S.total>=x[0])r=x;return r};
+const rankOf=m=>{let r=RANKS[0];for(const x of RANKS)if(r2(m)>=x[0])r=x;return r};
+const rank=()=>rankOf(S.earned);
 const addLog=t=>{S.log.unshift({t,at:Date.now()});S.log=S.log.slice(0,60)};
 const stored=()=>{try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}};
 // Spielstand auf den aktuellen Stand bringen (auch Codes aus V1.6): nur ergänzen, nie umbenennen
@@ -521,14 +531,16 @@ function lbBottles(n){const d=today();if(!S.lbd||S.lbd.d!==d)S.lbd={d,b:0};S.lbd
 async function lbPush(force){
  if(!S.setup||!SB_URL)return;const now=Date.now();if(!force&&now-lbLast<60e3)return;
  const d=today(),st=S.st.day===d?S.st.today:0,fb=S.lbd&&S.lbd.d===d?S.lbd.b:0,nm=(S.name||'Günther').trim().slice(0,24)||'Günther';
- const sig=[nm,S.st.total,S.total,d,st,fb].join('|');if(sig===lbSent)return;lbLast=now;
+ const sig=[nm,S.st.total,S.total,d,st,fb,r2(S.earned)].join('|');if(sig===lbSent)return;lbLast=now;
  try{const c=await sbGet();if(!c)return;const {data}=await c.auth.getSession();const uid=data.session&&data.session.user.id;if(!uid)return;
   let r=await c.from('spieler').upsert({id:uid,name:nm,schritte_gesamt:Math.floor(S.st.total||0),flaschen_gesamt:Math.floor(S.total||0)});if(r.error)throw r.error;
   r=await c.from('tage').upsert({spieler_id:uid,tag:d,schritte:Math.min(60000,Math.floor(st)),flaschen:Math.min(3000,fb)});if(r.error)throw r.error;
+  // Verdienst für den Rang extra senden: fehlt die Spalte noch, läuft die Bestenliste trotzdem
+  r=await c.from('spieler').update({verdient:r2(S.earned)}).eq('id',uid);if(r.error)console.warn('Rang:',r.error.message);
   lbSent=sig}catch(e){console.warn('Bestenliste:',e&&e.message||e)}
 }
 async function lbFetch(){
- if(LB_DEMO){const n=['Günther','Kalle','Rudi','Gabi','Testgünther','Uwe','Achim'];return n.map((x,i)=>({platz:i+1,name:x,punkte:Math.round((lbW==='schritte'?14000:160)*(1-i*.12)*({tag:1,woche:6,monat:25,gesamt:90})[lbZ]),ich:x==='Testgünther'})).concat(lbZ==='gesamt'?[]:[{platz:27,name:'<b>Hacker</b>',punkte:12,ich:false}])}
+ if(LB_DEMO){const n=['Günther','Kalle','Rudi','Gabi','Testgünther','Uwe','Achim'];return n.map((x,i)=>({platz:i+1,name:x,punkte:Math.round((lbW==='schritte'?14000:160)*(1-i*.12)*({tag:1,woche:6,monat:25,gesamt:90})[lbZ]),ich:x==='Testgünther',verdient:[8,900,70,null,40,5200,300][i]})).concat(lbZ==='gesamt'?[]:[{platz:27,name:'<b>Hacker</b>',punkte:12,ich:false}])}
  const c=await sbGet();if(!c)return null;await lbPush(true);
  const r=await c.rpc('bestenliste',{wert:lbW,zeitraum:lbZ});if(r.error)throw r.error;return r.data||[];
 }
@@ -542,7 +554,7 @@ async function lbShow(){
  try{const rows=await lbFetch();if(id!==lbReq)return;
   if(!rows||!rows.length){box.innerHTML=`<p class="note" style="margin:0">${lbZ==='tag'?'Heute ist noch keiner unterwegs gewesen. Lauf los und sei der Erste!':'Noch keine Einträge.'}</p>`;return}
   const top=rows.filter(r=>r.platz<=20),me=rows.find(r=>r.ich);
-  const row=r=>`<div class="lbr${r.ich?' me':''}"><span class="lp${r.platz<=3?' m'+r.platz:''}">${r.platz}.</span><span class="ln">${esc(r.name)}${r.ich?' <small>(du)</small>':''}</span><span class="lv">${Number(r.punkte).toLocaleString('de-DE')}</span></div>`;
+  const row=r=>`<div class="lbr${r.ich?' me':''}"><span class="lp${r.platz<=3?' m'+r.platz:''}">${r.platz}.</span><span class="ln">${esc(r.name)}${r.ich?' <small>(du)</small>':''}${r.ich||r.verdient!=null?`<span class="lrk">${r.ich?rank()[1]:rankOf(Number(r.verdient))[1]}</span>`:''}</span><span class="lv">${Number(r.punkte).toLocaleString('de-DE')}</span></div>`;
   box.innerHTML=`<p class="note" style="margin:0 0 6px">${unit} ${zt}</p>`+top.map(row).join('')+(me&&me.platz>20?'<div class="lbgap">…</div>'+row(me):'')+(me?'':`<p class="note" style="margin:8px 0 0">Du bist ${zt} noch nicht dabei. Jeder Schritt zählt!</p>`);
  }catch(e){if(id!==lbReq)return;console.warn('Bestenliste:',e&&e.message||e);box.innerHTML='<p class="note" style="margin:0">Achim erreicht gerade niemanden. Kein Netz?</p><div class="flex"><button class="btn ghost" data-lbz="'+lbZ+'">Nochmal versuchen</button></div>'}
 }
@@ -697,7 +709,7 @@ const ACH=[
  ['boller','Fuhrunternehmer','Bollerwagen gekauft',()=>!!S.items.boller],
  ['schick','Modepenner','5 Klamotten gekauft',()=>Object.keys(S.owned).length>=8],
  ['krone','Majestät','Die Pfandkönig-Krone gekauft',()=>!!S.owned.krone],
- ['koenig','Pfandkönig','Rang „Pfandkönig“ erreicht',()=>S.total>=20000]];
+ ['koenig','Pfandkönig','Rang „Pfandkönig“ erreicht',()=>rank()===RANKS[RANKS.length-1]]];
 function checkAch(){const silent=!S.achInit;for(const [id,n,d,c] of ACH){if(S.ach[id])continue;let ok=false;try{ok=c()}catch(e){}if(!ok)continue;S.ach[id]=Date.now();if(!silent){const t=`Erfolg freigeschaltet: „${n}“ – ${d}.`;addLog(t);setTimeout(()=>toast(t),80)}}S.achInit=1}
 // ===== Klamotten (nur zum Angeben) =====
 const WEAR=[
@@ -893,8 +905,11 @@ function scene(){
 function bar(st,en){return `<div class="bar"><i data-s="${st}" data-e="${en}"></i></div><span class="left" data-e="${en}"></span>`}
 function act(a,v,b,s,dis,own){return `<button class="act${own?' own':''}" data-a="${a}" data-v="${v}"${dis?' disabled':''}><b>${b}</b><span>${s}</span></button>`}
 function render(){
- const busy=koOn(),now=Date.now(),[,rn]=rank(),nx=RANKS.find(r=>r[0]>S.total);
- $('#rank').textContent=`${S.name} · ${rn}`+(nx?` · noch ${nx[0]-S.total} Flaschen bis „${nx[1]}“`:'');
+ const busy=koOn(),now=Date.now(),rk=rank(),rn=rk[1],ri=RANKS.indexOf(rk),nx=RANKS[ri+1];
+ $('#rank').textContent=`${S.name} · ${rn}`;
+ $('#rkn').textContent=rn;$('#rkb').style.width=(nx?Math.min(100,(S.earned-rk[0])/(nx[0]-rk[0])*100):100)+'%';
+ $('#rkt').textContent=nx?`Noch ${eur(r2(nx[0]-r2(S.earned)))} verdienen bis „${nx[1]}“`:'Höher geht es nicht. Die Straße gehört dir.';
+ $('#rkl').innerHTML=RANKS.map((r,i)=>`<div class="rkr${i===ri?' on':i>ri?' off':''}"><span>${i+1}. ${r[1]}${i===ri?' <small>(du)</small>':''}</span><span>${r[0]?'ab '+eur(r[0]):'Start'}</span></div>`).join('');
  $('#money').innerHTML=`${eur(S.money)} <small>Kasse</small>`;
  $('#bagp').innerHTML=`${S.bottles}/${cap()} <small>Flaschen</small>`;
  $('#lbp').innerHTML='🏆 <small>Bestenliste</small>';$('#invp').innerHTML=`${invCount()}/${invCap()} <small>Taschen</small>`;
